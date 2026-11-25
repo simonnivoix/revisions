@@ -1309,7 +1309,7 @@
   /* 9 Les lignes d'écran */
   body[data-arena=arcade].as9 #arenaDeco::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.22) 2px 3px)}
   /* 10 La borne : vignette, bande qui balaie l'écran, étoiles en pixels */
-  body[data-arena=arcade].as10 #arenaDeco::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,0,.55) 100%)}
+  body[data-arena=arcade].as11 #arenaDeco::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,0,.55) 100%)}
   .ar-sweep{left:0;right:0;top:-20%;height:18%;background:linear-gradient(transparent,rgba(77,225,255,.06),transparent);animation:arSweep 7s linear infinite}
   @keyframes arSweep{to{transform:translateY(700%)}}
   .ar-pix{width:3px;height:3px;background:#fff;animation:arTw 2.6s steps(2) infinite}
@@ -1417,7 +1417,7 @@
           background:linear-gradient(#FFE14D,#FF4FD8 75%);box-shadow:0 0 50px rgba(255,79,216,.5);
           mask-image:linear-gradient(#000 50%,transparent 50% 57%,#000 57% 66%,transparent 66% 72%,#000 72% 81%,transparent 81% 86%,#000 86%)}
   .ar-pix.c{width:4px;height:4px}
-  body[data-arena=arcade].as10 #arenaDeco{box-shadow:inset 0 0 0 5px #03050B,inset 0 0 80px rgba(77,225,255,.12)}
+  body[data-arena=arcade].as11 #arenaDeco{box-shadow:inset 0 0 0 5px #03050B,inset 0 0 80px rgba(77,225,255,.12)}
   @media (max-width:820px){ .ar-shape{opacity:.55} .ar-rise:nth-child(2n){display:none} }
   @media (max-width:520px){ body[data-arena=brutal].as4 .statcard .big{font-size:38px} body[data-arena=widgets].as4 .statcard .big{font-size:42px}
     body[data-arena=widgets].as4 :is(.hello h1,.ptitle h1){font-size:40px} body[data-arena=widgets].as4 .sesshead h2{font-size:30px} }
@@ -1781,7 +1781,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261119-193044';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261125-205806';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -1859,8 +1859,8 @@ function arFixed(){ const v=document.body.dataset.arfix; return v===undefined?nu
 function applyTheme(name){
   const fix=arFixOf(name), keep=fix===null && /^arene-\d+$/.test(name||'');   // style d'arène finie pas (ou plus) disponible ici : Clair à l'écran, choix gardé (revient après « Annuler », reconnexion…)
   if(!THEMES[name] && fix===null) name='slate';
-  const t = fix!==null ? {vars:arenaVars(fix,10)}   // arène terminée : son style complet
-    : name==='arene' ? {vars:arenaVars(arenaIdx(),arenaVisStep())} : THEMES[name];   // « Arène » = le look de l'arène où l'on est, à l'élément atteint
+  const t = fix!==null ? {vars:arenaVars(fix,arLvMax(fix))}   // arène terminée : son style complet
+    : name==='arene' ? {vars:arenaVars(arenaIdx(),arLv(arenaIdx(),arenaVisStep()))} : THEMES[name];   // « Arène » = le look de l'arène où l'on est, à l'élément atteint
   const root = document.documentElement;
   Object.entries(LIGHT_DEFAULTS).forEach(([k,v])=>root.style.setProperty(k,v)); // base claire
   Object.entries(t.vars).forEach(([k,v])=>root.style.setProperty(k,v));          // puis l'ambiance
@@ -1913,7 +1913,8 @@ const ARENAS=[
   lv:{1:{'--bg':'#FFFDF5','--bg2':'#F0EBDD','--card':'#FFFFFF','--ink':'#111111','--muted':'#4A4A4A','--line':'#D9D3C3','--primary':'#4A4A4A'},
       2:{'--ink':'#000000','--line':'#000000','--primary':'#000000','--ring':'rgba(255,212,59,.55)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : le papier, les contours, les ombres… jusqu\'au relief complet.',
-  steps:['Le papier','Les contours','Les ombres','Le gras','Le jaune','Les couleurs','Le gros bouton','Le surligneur','Les barres','Le relief']},
+  // 25/11 (Eric : « trop d'éléments, on voit pas la diff ») : 10 niveaux visuels regroupés en 6 éléments (grp = dernier niveau de chaque élément).
+  grp:[2,4,6,8,9,10], steps:['Le papier et les contours','Les ombres et le gras','Le jaune et les couleurs','Le gros bouton et le surligneur','Les barres','Le relief']},
  {k:'widgets', nom:'Arène 2', d:10, desc:'Verre dépoli et dégradés.', wc:'#A78BFA', fx:['#FF7A59','#6A5CFF','#00B3A4','#FFD76A','#FFFFFF'], swatch:'linear-gradient(135deg,#FF7A59,#6A5CFF,#00B3A4)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#A1A1A6','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
@@ -1921,7 +1922,7 @@ const ARENAS=[
       3:{'--bg2':'rgba(255,255,255,.16)','--card':'rgba(255,255,255,.14)','--line':'rgba(255,255,255,.22)','--shadow':'0 10px 30px rgba(0,0,0,.16)'},
       4:{'--primary':'#FFD76A','--ring':'rgba(255,215,106,.28)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau arrive : la nuit, les couleurs, le verre… jusqu\'à l\'aurore.',
-  steps:['La nuit','Les couleurs','Le verre','Les gros chiffres','Le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
+  grp:[3,5,6,7,8,9,10], steps:['La nuit et le verre','Les gros chiffres et le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
  {k:'arcade', nom:'Arène 3', d:12, desc:'Néons et pixels.', wc:'#FF4FD8', fx:['#3DFF8B','#FFE14D','#FF4FD8','#4DE1FF','#FFFFFF'], swatch:'linear-gradient(135deg,#0B0F1A 50%,#FF4FD8 50%)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#B0B0B5','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
@@ -1930,14 +1931,22 @@ const ARENAS=[
       4:{'--primary':'#3DFF8B','--ring':'rgba(61,255,139,.22)'},
       6:{'--rouge':'#FF5C7A','--orange':'#FFB347','--jaune':'#FFE14D','--vert':'#3DFF8B','--vertc':'#D4FF3D'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : la nuit, le terminal, les pixels, le néon… jusqu\'à la borne complète.',
-  steps:['La nuit','Le terminal','Les pixels','Le néon','Le titre','Les couleurs','Les barres','Le bouton qui clignote','Les lignes d\'écran','La borne']}
+  // Niveau 10 coupé en deux (25/11) : 10 = la barre qui balaye l'écran, 11 = les points qui clignotent + la borne complète.
+  lvMax:11, curve:[0,.03125,.0625,.125,.1875,.28125,.375,.5,.625,.8125,.90625,1],
+  grp:[3,5,6,7,9,10,11], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']}
 ];
 // Prévu à terme : 10 arènes, de plus en plus longues (8 · 10 · 12 · 15 · 18 · 22 · 26 · 30 · 35 · 40 h) — 13/11, Eric : « trop long ».
 // Dans chaque arène, les éléments arrivent vite au début puis ralentissent (Arène 1 : 15 min, 30 min, 1 h, 1 h 30, 2 h 15, 3 h, 4 h, 5 h, 6 h 30, 8 h).
 const ARENA_CURVE=[0,.03125,.0625,.125,.1875,.28125,.375,.5,.625,.8125,1];   // part de la durée de l'arène à laquelle l'élément n est atteint
 THEMES.arene={label:'Arène', vars:{}};
 const ARENA_PEND_KEY="suivi-revisions-bac-arenapend";   // carte « ??? » ouverte mais pas encore fermée : rouverte au prochain lancement (appli fermée pendant la carte)
-const ARENA_SEEN_KEY="suivi-revisions-bac-arenaseen2";   // 2 : nouvel ordre des arènes (le Cahier est sorti), révélations repartent de zéro
+const ARENA_SEEN_KEY="suivi-revisions-bac-arenaseen3";   // 3 (25/11) : éléments regroupés — « vu » compte en éléments, plus en niveaux
+// Reprise de l'ancien « vu » (arenaseen2, en niveaux 0…10) → éléments regroupés, sans rejouer ni sauter de carte.
+(function(){ try{ const o=localStorage.getItem("suivi-revisions-bac-arenaseen2"); if(o===null || localStorage.getItem(ARENA_SEEN_KEY)!==null) return;
+  const v=JSON.parse(o); if(v && ARENAS[v.i]){ const A=ARENAS[v.i], L=v.s>=10?(A.lvMax||10):v.s;
+    localStorage.setItem(ARENA_SEEN_KEY, JSON.stringify({i:v.i, s:A.grp.filter(g=>g<=L).length})); }
+  localStorage.removeItem("suivi-revisions-bac-arenaseen2"); localStorage.removeItem(ARENA_PEND_KEY);   // une carte « ??? » restée ouverte se rouvrira d'elle-même
+}catch(e){} })();
 // Arènes : seules les heures faites APRÈS la mise en ligne des arènes comptent (demande d'Eric : tout le monde part de 0).
 const ARENA_FROM=Date.parse('2026-11-08T01:00:00');
 function totalWorkH(){
@@ -1946,17 +1955,23 @@ function totalWorkH(){
 function arenaIdx(){ const i=(typeof data!=='undefined'&&data.arena)||0; return Math.min(Math.max(0,i),ARENAS.length-1); }
 function arenaStart(i){ return ARENAS.slice(0,i).reduce((s,a)=>s+a.d,0); }
 // Heure (cumulée) où l'élément n de l'arène i est atteint, et position continue 0…10 dans l'arène pour h heures (courbe ARENA_CURVE).
-function arenaAt(i,n){ return arenaStart(i)+ARENAS[i].d*ARENA_CURVE[Math.max(0,Math.min(10,n))]; }
-function arenaPos(i,h){ const f=(h-arenaStart(i))/ARENAS[i].d; if(!(f>0)) return 0; if(f>=1-1e-12) return 10;
-  let n=0; while(n<9 && ARENA_CURVE[n+1]<=f+1e-12) n++; return Math.min(10, n+(f-ARENA_CURVE[n])/(ARENA_CURVE[n+1]-ARENA_CURVE[n])); }
-function arenaStep(i){ return Math.max(0,Math.min(10,Math.floor(arenaPos(i,totalWorkH())+1e-9))); }
+// Éléments (ce qu'on gagne et révèle) ≠ niveaux visuels (règles CSS as1…asN, couleurs lv) : un élément = un ou plusieurs niveaux (A.grp).
+function arN(i){ return ARENAS[i].grp.length; }                       // nombre d'éléments de l'arène
+function arLvMax(i){ return ARENAS[i].lvMax||10; }                    // nombre de niveaux visuels
+function arLv(i,e){ return e<=0?0:ARENAS[i].grp[Math.min(e,arN(i))-1]; }   // niveau visuel atteint avec e éléments
+function arFrac(i,e){ return (ARENAS[i].curve||ARENA_CURVE)[arLv(i,e)]; }   // part de la durée de l'arène où l'élément e est atteint
+function arenaAt(i,n){ return arenaStart(i)+ARENAS[i].d*arFrac(i,Math.max(0,Math.min(arN(i),n))); }
+function arenaPos(i,h){ const N=arN(i), f=(h-arenaStart(i))/ARENAS[i].d; if(!(f>0)) return 0; if(f>=1-1e-12) return N;
+  let n=0; while(n<N-1 && arFrac(i,n+1)<=f+1e-12) n++; return Math.min(N, n+(f-arFrac(i,n))/(arFrac(i,n+1)-arFrac(i,n))); }
+function arenaStep(i){ return Math.max(0,Math.min(arN(i),Math.floor(arenaPos(i,totalWorkH())+1e-9))); }
 function arenaLook(){ return document.body.dataset.arena||null; }
 // Étape affichée : un élément gagné n'apparaît dans l'appli qu'une fois révélé (carte « ??? »), pas avant.
 function arenaVisStep(){ const i=arenaIdx(), S=arenaStep(i), v=typeof data!=='undefined'?readArenaSeen():null; return v&&v.i===i?Math.min(S,v.s):S; }
 // Couleurs de l'arène à l'étape n : base grise + ce qu'ajoutent les éléments atteints (cumulés).
 function arenaVars(i,n){ const A=ARENAS[i], v={...A.look.vars}; for(let k=1;k<=n;k++) Object.assign(v,(A.lv||{})[k]||{}); return v; }
 // Une étape de l'arène est-elle visible ? (look de l'arène actif + étape atteinte et révélée)
-function arOn(k,n){ return arenaLook()===k && (arFixed()!==null?10:arHoldLook?arHoldVis:arenaVisStep())>=n; }
+function arOn(k,n){ if(arenaLook()!==k) return false; const j=ARENAS.findIndex(a=>a.k===k); if(j<0) return false;
+  return (arFixed()!==null?arLvMax(j):arLv(j,arHoldLook?arHoldVis:arenaVisStep()))>=n; }   // n = niveau visuel
 
 // Bannière d'une arène (Accueil + route) : chaque arène a son propre habillage, quel que soit le thème choisi.
 function arenaBanner(i, inner){
@@ -1978,20 +1993,20 @@ function arenaCard(){
   let S=arenaVisStep();
   try{ const pd=JSON.parse(localStorage.getItem(ARENA_PEND_KEY)||'null'); if(pd && pd.i===i) S=Math.min(S, pd.n-1); }catch(e){}   // carte « ??? » ouverte : la bannière derrière ne gâche pas le chiffre
   // éléments pas encore révélés : la pastille et le texte ne les annoncent pas (surprise de la carte qui se retourne)
-  const into=Math.min(arenaPos(i,totalWorkH()), 10);   // la barre suit les heures (un segment atteint mais pas encore révélé reste plein : il ne redescend plus)
-  const seg=Array.from({length:10},(_,k)=>`<i><b style="width:${Math.max(0,Math.min(1,into-k))*100}%"></b></i>`).join('');
+  const N=arN(i), into=Math.min(arenaPos(i,totalWorkH()), N);   // la barre suit les heures (un segment atteint mais pas encore révélé reste plein : il ne redescend plus)
+  const seg=Array.from({length:N},(_,k)=>`<i><b style="width:${Math.max(0,Math.min(1,into-k))*100}%"></b></i>`).join('');
   const left=arenaAt(i,arenaStep(i)+1)-totalWorkH();
-  const foot = S<arenaStep(i) ? `<b>Nouvel élément à découvrir !</b>` : S>=10 ? (last?'<b>Arène complète !</b> La suivante arrive bientôt.':`<b>Arène complète !</b> Le portail est ouvert.`)
-    : `<b>Élément ${S} / 10</b> · prochain élément dans ${fmtDur(left*3600000).replace(/ /g,'\u00a0')}`;
+  const foot = S<arenaStep(i) ? `<b>Nouvel élément à découvrir !</b>` : S>=N ? (last?'<b>Arène complète !</b> La suivante arrive bientôt.':`<b>Arène complète !</b> Le portail est ouvert.`)
+    : `<b>Élément ${S} / ${N}</b> · prochain élément dans ${fmtDur(left*3600000).replace(/ /g,'\u00a0')}`;
   const look=arenaLook()===A.k;
   return `<button class="arhero" onclick="openRoad()" aria-label="${A.nom} : voir ma route">${arenaBanner(i,`
       <div class="ahrow"><div class="rbemb">${ARENA_EMBLEMS[A.k]||''}</div>
         <div class="ahmid"><small>${escapeH(A.desc)}</small><div class="rbname">${A.nom}</div></div>
-        <span class="rbpill">${S} / 10</span><span class="ahgo">${ic('chevron',18)}</span></div>
+        <span class="rbpill">${S} / ${N}</span><span class="ahgo">${ic('chevron',18)}</span></div>
       <div class="arseg">${seg}</div>
       <div class="rbsub">${foot}</div>`)}</button>
     <div class="arbtns">
-      ${S>=10&&!last?`<button class="arbtn portal" onclick="enterNextArena()">Passer le portail →</button>`:''}
+      ${S>=N&&!last?`<button class="arbtn portal" onclick="enterNextArena()">Passer le portail →</button>`:''}
       ${!look&&arFixed()===null?`<button class="arbtn soft" onclick="applyTheme('arene');render()">Mettre le style de l'arène</button>`:''}
     </div>`;
 }
@@ -2026,13 +2041,13 @@ function renderArenes(){
     <div class="rbname">???</div><div class="rbsub">La suivante arrive bientôt.</div>`);
   for(let i=last;i>=0;i--){
     const A=ARENAS[i], st=arenaStart(i), known=i<=cur;
-    for(let n=10;n>=1;n--){
+    for(let n=arN(i);n>=1;n--){
       const lo=arenaAt(i,n-1), hi=arenaAt(i,n), ok=known && capH>=hi-1e-9 && (i<cur || n<=vis);   // pas révélé = pas de nom (surprise gardée)
       html+=`<div class="rrow ${n%2?'l':'r'}${ok?' ok':''}" data-i="${i}" data-n="${n}" data-lo="${lo}" data-hi="${hi}">
         <span class="rnode">${ok?ic('check',16):n}</span>
         <span class="rlab"><b>${ok?escapeH(A.steps[n-1]):'???'}</b><small>${fmtH(hi)}</small></span></div>`;
     }
-    const ready=i===cur+1 && arenaStep(cur)>=10;
+    const ready=i===cur+1 && arenaStep(cur)>=arN(cur);
     const chip = i<cur?`${ic('check',14)} terminée` : i===cur?'tu es ici' : ready?'portail ouvert' : `${ic('lock',14)} dès ${fmtH(st)}`;
     html+=arenaBanner(known||ready?i:-1,`<div class="rbtop"><small>${i?'':'Départ'}</small><span class="rbpill">${chip}</span></div>
       <div class="rbname">${known||ready?A.nom:'???'}</div>
@@ -2040,7 +2055,7 @@ function renderArenes(){
       ${ready?`<button class="arbtn portal" onclick="enterNextArena()">Passer le portail →</button>`:''}`);
   }
   el.innerHTML=`<div class="roadhead"><div><b>Route des arènes</b>
-      <small>${fmtDur(H*3600000)} de travail · ${S>=10?(cur<last?'portail ouvert !':'tout est débloqué'):`prochain élément dans ${fmtDur(left*3600000)}`}</small></div>
+      <small>${fmtDur(H*3600000)} de travail · ${S>=arN(cur)?(cur<last?'portail ouvert !':'tout est débloqué'):`prochain élément dans ${fmtDur(left*3600000)}`}</small></div>
       <button class="roadx" onclick="closeRoad()" aria-label="Fermer la route">${ic('x',22)}</button></div>
     <div class="road" id="road"><div class="rrail"></div><div class="rfill" id="roadFill"></div>
       <div class="rme" id="roadMe"><span class="av">${ic('flame',20)}</span></div>${html}</div>`;
@@ -2049,7 +2064,7 @@ function renderArenes(){
   const yOf=h=>{
     const rows=[...road.querySelectorAll('.rrow')].filter(r=>+r.dataset.i<=cur);
     let r=rows.find(r=>h>=+r.dataset.lo && h<+r.dataset.hi), f;
-    if(!r){ r=rows.find(r=>+r.dataset.i===cur && +r.dataset.n===10); f=1; }
+    if(!r){ r=rows.find(r=>+r.dataset.i===cur && +r.dataset.n===arN(cur)); f=1; }
     else f=(h-r.dataset.lo)/(r.dataset.hi-r.dataset.lo);
     return r.offsetTop + r.offsetHeight*(1-f);
   };
@@ -2089,8 +2104,8 @@ function updateArena(){
   if(fx!==null && !arenaDone(fx)){ applyTheme(chosen); return; }   // style plus débloqué (remise à zéro, autre compte…) : Clair à l'écran, choix gardé
   if(fx===null && arFixOf(chosen)!==null){ applyTheme(chosen); return; }   // il redevient disponible (Annuler, reconnexion) : on le remet
   if(fx===null && arenaLook() && arenaLook()!==ARENAS[arenaIdx()].k){ applyTheme('arene'); return; }   // data a changé d'arène sans passer par applyTheme
-  const k=arenaLook(), i=fx!==null?fx:arenaIdx(), S=!k?0:fx!==null?10:arenaVisStep();
-  for(let n=1;n<=10;n++) document.body.classList.toggle('as'+n, !!k && n<=S);
+  const k=arenaLook(), i=fx!==null?fx:arenaIdx(), S=!k?0:fx!==null?arLvMax(i):arLv(i,arenaVisStep());   // S = niveau visuel (pas l'élément)
+  for(let n=1;n<=11;n++) document.body.classList.toggle('as'+n, !!k && n<=S);
   if(k && document.body.dataset.arv!==String(S)){   // couleurs de l'étape (base grise + éléments atteints)
     const root=document.documentElement; Object.entries(LIGHT_DEFAULTS).forEach(([a,b])=>root.style.setProperty(a,b));
     Object.entries(arenaVars(i,S)).forEach(([a,b])=>root.style.setProperty(a,b)); document.body.dataset.arv=S; }
@@ -2112,7 +2127,7 @@ function updateArena(){
     }
     if(k==='arcade'){
       if(S>=1) b='<div class="ar-grid"></div>';
-      if(S>=10){ const pc=['#fff','#FF4FD8','#4DE1FF','#FFE14D','#3DFF8B'];
+      if(S>=11){ const pc=['#fff','#FF4FD8','#4DE1FF','#FFE14D','#3DFF8B'];
         b+=Array.from({length:90},(_,n)=>`<span class="ar-pix${n%3?'':' c'}" style="position:absolute;left:${rnd(n)*100}%;top:${rnd(n+40)*100}%;animation-delay:${rnd(n+7)*2.6}s;background:${pc[n%5]};opacity:.85"></span>`).join(''); }
       d=[[10,'<div class="ar-sweep"></div>']];
     }
@@ -2138,7 +2153,7 @@ function updateArena(){
       +'<svg class="ar-shape" viewBox="0 0 100 100" style="left:110px;bottom:170px;width:70px;height:70px;fill:#FF90E8;animation-delay:-2s"><path d="M50 8L92 88H8z"/></svg>'
       +'<svg class="ar-shape" viewBox="0 0 100 100" style="left:96px;bottom:40px;width:84px;height:84px;fill:#FFFFFF;animation-delay:-4s"><path d="M50 6l12 30 32 2-25 20 9 32-28-18-28 18 9-32L6 38l32-2z"/></svg>'
       +'<svg class="ar-shape" viewBox="0 0 100 100" style="left:24px;bottom:236px;width:56px;height:56px;fill:#7CF5A5;animation-delay:-5s"><rect x="12" y="12" width="76" height="76" rx="6"/></svg>'
-    : k==='arcade'&&S>=10 ? arFloorSVG() : '');
+    : k==='arcade'&&S>=11 ? arFloorSVG() : '');
   // Nouvel élément atteint → mini-révélation (dès que l'écran est libre). « vu » n'avance qu'une fois l'élément révélé.
   const seenRaw=readArenaSeen(), Sx=arenaStep(i);
   if(!seenRaw || seenRaw.i!==i) writeArenaSeen({i,s:Sx});   // jamais redescendu dans la même arène (heures retirées puis rendues = pas de révélations rejouées)
@@ -2258,14 +2273,14 @@ function writeArenaSeen(v){ try{ localStorage.setItem(ARENA_SEEN_KEY, JSON.strin
 // Toutes les arènes : étapes déjà gagnées en clair, les autres en « ??? ».
 function openArenas(){
   const cur=arenaIdx(), m=document.getElementById('modal');
-  const rows=ARENAS.map((A,i)=>{ const S=i<cur?10:i===cur?arenaStep(i):0, lock=i>cur;
+  const rows=ARENAS.map((A,i)=>{ const S=i<cur?arN(i):i===cur?arenaStep(i):0, lock=i>cur;
     return `<div class="arli${i===cur?' cur':''}${lock?' lock':''}">
       <div class="arlh"><span>${i+1}. ${lock?'???':A.nom}</span><small>${i===0?'départ':'dès '+arenaStart(i)+' h'} · ${A.d} h</small></div>
       ${lock?'':`<ol>${A.steps.map((s,n)=>`<li class="${n<S?'ok':''}">${n<S?escapeH(s)+' ✓':'???'}</li>`).join('')}</ol>`}</div>`; }).join('')
     + `<div class="arli lock"><div class="arlh"><span>${ARENAS.length+1}. ???</span><small>bientôt</small></div></div>`;
   m.innerHTML=`<div class="panel" role="dialog" aria-modal="true">
     <div class="phead"><span>Les arènes</span><button class="iconbtn" aria-label="Fermer" onclick="closeModal(null)">${ic('x')}</button></div>
-    <p class="mdmsg">${fmtDur(totalWorkH()*3600000)} de travail au total. Chaque session ajoute des heures ; tous les dixièmes d'arène, un élément apparaît.</p>
+    <p class="mdmsg">${fmtDur(totalWorkH()*3600000)} de travail au total. Chaque session ajoute des heures ; régulièrement, un nouvel élément apparaît.</p>
     <div class="arlist">${rows}</div></div>`;
   modalResolve=null; m.classList.remove('hidden');
 }
@@ -2416,7 +2431,7 @@ function arCountUp(el,to,dur,fmt){
     if(k<1&&el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
 function enterNextArena(){
-  const n=arenaIdx()+1, A=ARENAS[n], O=ARENAS[n-1]; if(!A || arenaStep(n-1)<10 || document.querySelector('.arwarp')) return;
+  const n=arenaIdx()+1, A=ARENAS[n], O=ARENAS[n-1]; if(!A || arenaStep(n-1)<arN(n-1) || document.querySelector('.arwarp')) return;
   arAudio(); const calm=prefersReduced();
   const w=document.createElement('div'); w.className='arwarp'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
   w.setAttribute('aria-label',`${O.nom} complète`); w.style.setProperty('--c',O.wc); w.style.setProperty('--n',A.wc);
@@ -2429,11 +2444,11 @@ function enterNextArena(){
   const flush=()=>{ const r=pend.filter(x=>!x.done); pend=[]; r.forEach(x=>{ clearTimeout(x.id); x.done=true; x.f(true); }); };
   const center=()=>{ const c=$('.wcard'), r=c?c.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0}; return [r.left+r.width/2,r.top+r.height/2]; };
   const shock=col=>{ const s=document.createElement('div'); s.className='wshock'; s.style.setProperty('--sc',col); $('.wenter').appendChild(s); setTimeout(()=>s.remove(),1100); };
-  const face=(i,S)=>{ const X=ARENAS[i]; return arenaBanner(i,`<div class="rbtop"><small></small><span class="rbpill" data-pill>${S} / 10</span></div>
+  const face=(i,S)=>{ const X=ARENAS[i]; return arenaBanner(i,`<div class="rbtop"><small></small><span class="rbpill" data-pill>${S} / ${arN(i)}</span></div>
       <div class="rbemb">${ARENA_EMBLEMS[X.k]||''}</div><div class="rbname">${escapeH(X.nom)}</div>
-      <div class="arseg">${Array.from({length:10},()=>'<i><b style="width:0%"></b></i>').join('')}</div><div class="rbsub">${escapeH(X.desc)}</div><i class="sheen"></i>`); };
-  const fill=(S,quiet,base)=>{ const bs=w.querySelectorAll('.wcard .face.front .arseg b, .wcard:not(.flipc) .arseg b'), pill=w.querySelector('.wcard [data-pill]');
-    for(let k=0;k<S;k++) plan([[quiet?0:base+k*95,q=>{ if(bs[k]) bs[k].style.width='100%'; if(pill) pill.textContent=`${k+1} / 10`; if(!q&&!quiet) arSfx.tick(k); }]]); };
+      <div class="arseg">${Array.from({length:arN(i)},()=>'<i><b style="width:0%"></b></i>').join('')}</div><div class="rbsub">${escapeH(X.desc)}</div><i class="sheen"></i>`); };
+  const fill=(S,quiet,base,NN)=>{ const bs=w.querySelectorAll('.wcard .face.front .arseg b, .wcard:not(.flipc) .arseg b'), pill=w.querySelector('.wcard [data-pill]');
+    for(let k=0;k<S;k++) plan([[quiet?0:base+k*95,q=>{ if(bs[k]) bs[k].style.width='100%'; if(pill) pill.textContent=`${k+1} / ${NN}`; if(!q&&!quiet) arSfx.tick(k); }]]); };
   // pointeur → la carte suit légèrement la souris / le doigt
   w.addEventListener('pointermove',e=>{ const p=$('.wptr'); if(!p) return;
     p.style.transform=`rotateX(${((e.clientY/innerHeight)-.5)*-14}deg) rotateY(${((e.clientX/innerWidth)-.5)*18}deg)`; });
@@ -2447,8 +2462,8 @@ function enterNextArena(){
   const complete=q=>{ $('.wcard').classList.add('done'); shock('#FFD76A'); const [x,y]=center(); fx.burst(x,y,['#FFD76A','#FFFFFF',O.wc],q?70:140);
     arSfx.impact(); arBuzz([20,30,70]); };
   plan([[120,()=>$('.wkick').classList.add('on')],[250,()=>{ $('.wenter').classList.add('on'); arSfx.rumble(); }],
-        [850,q=>{ $('.wstats').classList.add('on'); if(!q){ arCountUp($('[data-h]'),O.d,1100,v=>Math.round(v)+' h'); arCountUp($('[data-e]'),10,1100,v=>Math.round(v)); } else { $('[data-h]').textContent=O.d+' h'; $('[data-e]').textContent='10'; } }]]);
-  fill(10,false,900);
+        [850,q=>{ $('.wstats').classList.add('on'); if(!q){ arCountUp($('[data-h]'),O.d,1100,v=>Math.round(v)+' h'); arCountUp($('[data-e]'),arN(n-1),1100,v=>Math.round(v)); } else { $('[data-h]').textContent=O.d+' h'; $('[data-e]').textContent=String(arN(n-1)); } }]]);
+  fill(arN(n-1),false,900,arN(n-1));
   // le cadenas de l'arène suivante se déverrouille, sur place et à la même taille
   const unlock=q=>{ const l=$('.wstats .lk'); if(!l) return; l.classList.remove('shake'); l.classList.add('open');
     if(q) return; arTone(1760,0,.08,.05,'square'); arTone(2637,.05,.5,.035); arTone(3520,.1,.7,.02);
@@ -2505,8 +2520,8 @@ function enterNextArena(){
   };
   // ---- 3) Révélation ----
   const reveal=()=>{ phase=3;
-    const H=totalWorkH(), S1=Math.min(10,arenaStep(n)), left=arenaAt(n,S1+1)-H;
-    const next = S1>=10 ? 'Elle est déjà remplie.' : `${S1>0?`Déjà <b>${S1}</b> élément${S1>1?'s':''} d'avance · `:''}Prochain élément dans <b>${fmtDur(left*3600000)}</b>`;
+    const H=totalWorkH(), S1=Math.min(arN(n),arenaStep(n)), left=arenaAt(n,S1+1)-H;
+    const next = S1>=arN(n) ? 'Elle est déjà remplie.' : `${S1>0?`Déjà <b>${S1}</b> élément${S1>1?'s':''} d'avance · `:''}Prochain élément dans <b>${fmtDur(left*3600000)}</b>`;
     stg.className='stg';
     stg.innerHTML=`<div class="wkick">Nouvelle arène</div>
       <div class="wenter p3"><div class="wptr"><div class="wtilt"><div class="wcard flipc">
@@ -2514,14 +2529,14 @@ function enterNextArena(){
         <div class="face back"><div class="rb rb-back"><div class="rbtop"><small>Nouvelle arène</small><span class="rbpill">${ic('lock',14)}</span></div>
           <div class="bq">?</div><div class="rbname">???</div><div class="rbsub">${A.d} h pour la remplir</div><i class="sheen"></i></div></div>
       </div></div></div></div>
-      <div class="winfo"><div class="wmeta">${A.d} h pour la remplir · 10 éléments à découvrir</div><div class="wnext">${next}</div></div>
+      <div class="winfo"><div class="wmeta">${A.d} h pour la remplir · ${arN(n)} éléments à découvrir</div><div class="wnext">${next}</div></div>
       <div class="wbtns"><button class="wbtn" data-go>Entrer dans l'arène</button></div>`;
     fx.retint(A.fx||[A.wc]);
     if(!calm){ const we=$('.wenter'); we.style.transition='none'; we.classList.add('on'); const tr=$('.wcard').getBoundingClientRect(); we.classList.remove('on'); void we.offsetWidth; we.style.transition='';
       fx.converge(tr,(A.fx||[A.wc]).concat(['#FFFFFF']),420,1000); }
     const open=q=>{ $('.flipc').classList.add('open'); plan([[425,()=>$('.flipc').classList.add('half')]]); $('.wtilt').classList.remove('rattle'); $('.wcard').classList.remove('lk2');
       plan([[q?0:420,q2=>{ const [x,y]=center(); fx.burst(x,y,A.fx||[A.wc,'#fff'],q||q2?80:170); shock(A.wc); arSfx.reveal(); arBuzz([30,40,30,40,140]); $('.wkick').classList.add('on'); }]]);
-      fill(S1,q,900); };
+      fill(S1,q,900,arN(n)); };
     plan([[60,()=>{ $('.wenter').classList.add('on'); arSfx.rumble(); }],[700,()=>$('.wcard').classList.add('lk1')],
           [1100,q=>{ if(!q){ $('.wtilt').classList.add('rattle'); $('.wcard').classList.add('lk2'); arNoise(0,.7,.2,300,2400,'bandpass',.9); } }],
           [1750,open],[2700,()=>$('.winfo').classList.add('on')],[3100,()=>{ $('.wbtns').classList.add('on'); ready=true; }]]);
@@ -2554,7 +2569,7 @@ function arenaMorph(n){
 // Carte d'accueil de l'arène : bienvenue + comment elle se remplit + le prochain élément.
 function openArenaIntro(i){
   const A=ARENAS[i]; if(!A || document.querySelector('.arintro')) return;
-  const H=totalWorkH(), S=Math.min(10,arenaStep(i)), left=arenaAt(i,S+1)-H;
+  const N=arN(i), H=totalWorkH(), S=Math.min(N,arenaStep(i)), left=arenaAt(i,S+1)-H;
   const o=document.createElement('div'); o.className='arintro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',`Bienvenue dans ${A.nom}`);
   const look=arenaLook()===A.k;
   const btns = look ? `<button class="aibtn" data-done>C'est parti</button>`
@@ -2564,8 +2579,8 @@ function openArenaIntro(i){
     <div class="aibody"><div class="aiemb">${ARENA_EMBLEMS[A.k]||''}</div>
       <h3 class="ait">Bienvenue dans ${escapeH(A.nom).replace(/ (\S+)$/,'&nbsp;$1')}</h3><p class="aip">${escapeH(A.intro||A.desc)}</p>
       <div class="aifacts"><div><b>${A.d} h</b><small>pour la remplir</small></div><div><b>${fmtH(arenaAt(i,1)-arenaStart(i))}</b><small>pour le 1er élément</small></div>
-        ${S>0?`<div><b>${S>=10?'—':fmtDur(left*3600000)}</b><small>avant le prochain</small></div>`:`<div><b>10</b><small>éléments à découvrir</small></div>`}</div>
-      <div class="arseg">${Array.from({length:10},(_,j)=>`<i><b style="width:${j<S?100:0}%"></b></i>`).join('')}</div></div>
+        ${S>0?`<div><b>${S>=N?'—':fmtDur(left*3600000)}</b><small>avant le prochain</small></div>`:`<div><b>${N}</b><small>éléments à découvrir</small></div>`}</div>
+      <div class="arseg">${Array.from({length:N},(_,j)=>`<i><b style="width:${j<S?100:0}%"></b></i>`).join('')}</div></div>
     <div class="aibtns">${btns}</div></div>`;
   document.body.appendChild(o);
   const close=()=>{ document.removeEventListener('keydown',onKey); o.classList.remove('show'); setTimeout(()=>{ o.remove(); queueStepReveal(); },400); };
@@ -2599,22 +2614,22 @@ function openStepReveal(i,n){
   arAudio();
   const w=document.createElement('div'); w.className='arwarp arstep'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
   w.setAttribute('aria-label',`Nouvel élément : ${A.steps[n-1]}`); w.style.setProperty('--c',A.wc);
-  const left=arenaAt(i,n+1)-H, more=S>n;
-  const sub = n>=10 ? (last?'Arène complète ! La suivante arrive bientôt.':'Arène complète : <b>le portail est ouvert</b>')
+  const N=arN(i), left=arenaAt(i,n+1)-H, more=S>n;
+  const sub = n>=N ? (last?'Arène complète ! La suivante arrive bientôt.':'Arène complète : <b>le portail est ouvert</b>')
     : more ? `Et ce n'est pas tout : <b>${S-n}</b> autre${S-n>1?'s':''} élément${S-n>1?'s':''} à découvrir`
     : `Prochain élément dans <b>${fmtDur(Math.max(0,left)*3600000)}</b>`;
   const look=arenaLook()===A.k;
-  const btns = (n>=10&&!last&&!more ? `<button class="wbtn" data-portal>Passer le portail</button>` : '')
-    + (look ? `<button class="${n>=10&&!last&&!more?'wsec':'wbtn'}" data-spot>Voir le changement</button>`
+  const btns = (n>=N&&!last&&!more ? `<button class="wbtn" data-portal>Passer le portail</button>` : '')
+    + (look ? `<button class="${n>=N&&!last&&!more?'wsec':'wbtn'}" data-spot>Voir le changement</button>`
             : `<button class="wbtn" data-look>Mettre le style pour le voir</button>`)
     + `<button class="wsec" data-close>${more?'Suivant':'Plus tard'}</button>`;
   w.innerHTML=`<div class="stg">
       <div class="wkick">Nouvel élément</div>
       <div class="wenter p3"><div class="wptr"><div class="wtilt"><div class="wcard flipc sm">
-        <div class="face front">${arenaBanner(i,`<div class="rbtop"><small>${escapeH(A.nom)}</small><span class="rbpill" data-pill>${n-1} / 10</span></div>
+        <div class="face front">${arenaBanner(i,`<div class="rbtop"><small>${escapeH(A.nom)}</small><span class="rbpill" data-pill>${n-1} / ${N}</span></div>
           <div class="rbemb">${ARENA_EMBLEMS[A.k]||''}</div><div class="stname">${escapeH(A.steps[n-1])}</div>
-          <div class="arseg">${Array.from({length:10},(_,j)=>`<i><b style="width:${j<n-1?100:0}%"></b></i>`).join('')}</div><i class="sheen"></i>`)}</div>
-        <div class="face back"><div class="rb rb-back"><div class="rbtop"><small>${escapeH(A.nom)}</small><span class="rbpill">${n} / 10</span></div>
+          <div class="arseg">${Array.from({length:N},(_,j)=>`<i><b style="width:${j<n-1?100:0}%"></b></i>`).join('')}</div><i class="sheen"></i>`)}</div>
+        <div class="face back"><div class="rb rb-back"><div class="rbtop"><small>${escapeH(A.nom)}</small><span class="rbpill">${n} / ${N}</span></div>
           <div class="bq">?</div><div class="rbsub">Élément ${n}</div><i class="sheen"></i></div></div>
       </div></div></div></div>
       <div class="winfo"><div class="wnext">${sub}</div></div>
@@ -2631,7 +2646,7 @@ function openStepReveal(i,n){
     at(430,()=>{ const [x,y]=center(); fx.burst(x,y,A.fx||[A.wc,'#fff'],110);
       const sh=document.createElement('div'); sh.className='wshock'; sh.style.setProperty('--sc',A.wc); $('.wenter').appendChild(sh); setTimeout(()=>sh.remove(),1100);
       arSfx.impact(); [523.3,659.3,784,1046.5].forEach((f,k)=>arTone(f,.04+k*.05,2,.04,'sine',0,.05)); arBuzz([25,30,60]); $('.wkick').classList.add('on'); });
-    at(950,()=>{ const b=w.querySelectorAll('.face.front .arseg b')[n-1], p=$('[data-pill]'); if(b) b.style.width='100%'; if(p) p.textContent=`${n} / 10`; arSfx.tick(n); });
+    at(950,()=>{ const b=w.querySelectorAll('.face.front .arseg b')[n-1], p=$('[data-pill]'); if(b) b.style.width='100%'; if(p) p.textContent=`${n} / ${N}`; arSfx.tick(n); });
     at(1200,()=>{ $('.winfo').classList.add('on'); $('.wbtns').classList.add('on'); ready=true; }); };
   at(40,()=>{ $('.wenter').classList.add('on'); arSfx.rumble(); });
   at(450,()=>$('.wcard').classList.add('lk1'));
@@ -2665,8 +2680,10 @@ const ARENA_HL={
   widgets:['bg','bg','.statcard, .streak, .countcard, .arhero, .tabbar, .topbar','.hello h1, .ptitle h1, .statcard .big, .tbstat .v, .tbcta, .cta, .bigwork','.statcard, .streak, .countcard, .prevrow, .tabbar, .card',
            'bg','.arwid, .arsbw','bg','bg','bg']
 };
-function arHlTargets(k,n){
-  const q=(ARENA_HL[k]||[])[n-1]; if(!q||q==='bg') return [];
+function arHlTargets(k,n){   // n = élément : on réunit les niveaux visuels qu'il regroupe
+  const j=ARENAS.findIndex(a=>a.k===k); if(j<0) return [];
+  const qs=[]; for(let L=arLv(j,n-1)+1;L<=arLv(j,n);L++){ const x=(ARENA_HL[k]||[])[L-1]; if(x && x!=='bg') qs.push(x); }
+  const q=qs.join(', '); if(!q) return [];
   return [...document.querySelectorAll(q)].filter(el=>{ const r=el.getBoundingClientRect(); return r.width>0 && r.height>0 && getComputedStyle(el).visibility!=='hidden'; });
 }
 // L'élément gagné s'illumine 5 s (contour lumineux qui pulse), sans assombrir le reste ; toucher pour fermer plus tôt.
@@ -4516,9 +4533,9 @@ function debriefArena(d){
 // brille et tremble ; si elle l'atteint : explosion, « Nouvel élément ! », et la vraie carte se retourne juste après.
 // Fin : « encore N sessions comme celle-là » + bouton « Relancer une session » (donner envie d'en refaire une).
 function openGauge(r){
-  if(!r || !(r.gained>0) || !arenasOn() || document.querySelector('.argauge') || r.from>=10-1e-9) return;   // arène déjà complète : rien à remplir (le portail attend sur l'Accueil)
+  if(!r || !(r.gained>0) || !arenasOn() || document.querySelector('.argauge') || r.from>=arN(r.i)-1e-9) return;   // arène déjà complète : rien à remplir (le portail attend sur l'Accueil)
   const A=ARENAS[r.i], last=r.i===ARENAS.length-1, per=n=>(arenaAt(r.i,n+1)-arenaAt(r.i,n))*3600000;   // durée de l'élément n (courbe : de plus en plus long)
-  const S0=Math.floor(r.from+1e-9), S1=Math.min(10,Math.floor(r.to+1e-9)), crossed=S1-S0;
+  const N=arN(r.i), S0=Math.floor(r.from+1e-9), S1=Math.min(N,Math.floor(r.to+1e-9)), crossed=S1-S0;
   const leftMs=Math.max(0,(arenaAt(r.i,S1+1)-r.H)*3600000), gMs=r.gained*3600000;
   const cols=[A.wc,'#FFFFFF'].concat(A.fx||[]);
   const w=document.createElement('div'); w.className='argauge'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
@@ -4530,7 +4547,7 @@ function openGauge(r){
       <i class="gshock"></i><i class="ghead"></i>
       <div class="gcard"><div class="gface gfront"><div class="gq">?</div><small data-cn></small></div><div class="gface gback">${star}<small>Débloqué</small></div></div></div>
     <div class="gcount"><b>+0 min</b><span><b data-pct>0%</b> <span data-side style="display:inline;margin:0">vers le prochain élément</span></span></div>
-    <div class="gsegs">${Array.from({length:10},(_,k)=>`<i class="${k<S0?'got':''}"></i>`).join('')}</div>
+    <div class="gsegs">${Array.from({length:N},(_,k)=>`<i class="${k<S0?'got':''}"></i>`).join('')}</div>
     <div class="gmsg"></div><div class="gbtns"></div>`;
   document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add('show'));
   const calm=prefersReduced(), fx=calm?{burst(){},embers(){},ringBurst(){},spark(){},stop(){}}:arParticles(w);
@@ -4550,12 +4567,12 @@ function openGauge(r){
       const now=performance.now(); if(now-sparkT>28){ sparkT=now; const sr=stage.getBoundingClientRect(); fx.spark(sr.left+sz/2+Math.cos(an)*R, sr.top+sz/2+Math.sin(an)*R, cols); } } };
   let flipT=0;
   const flipCard=on=>{ clearTimeout(flipT); if(on===card.classList.contains('flip')) return; card.classList.toggle('flip',on); flipT=setTimeout(()=>card.classList.toggle('half',on),105); };
-  const setCard=n=>{ $('[data-cn]').textContent = n>10 ? (last?'Arène finie':'Portail') : `Élément ${n}`; };
-  const legs=[]; for(let n=S0;n<=Math.min(S1,9);n++){ const a=n===S0?r.from-S0:0, z=n<S1?1:r.to-n; legs.push({n,a,z}); }
+  const setCard=n=>{ $('[data-cn]').textContent = n>N ? (last?'Arène finie':'Portail') : `Élément ${n}`; };
+  const legs=[]; for(let n=S0;n<=Math.min(S1,N-1);n++){ const a=n===S0?r.from-S0:0, z=n<S1?1:r.to-n; legs.push({n,a,z}); }
   let done=false, closed=false, raf, timers=[], li=0, shown=0, lastMin=-1;
   const sessions=Math.ceil(leftMs/Math.max(gMs,1)-1e-9);
   const msg = crossed>0 ? `<b>${crossed>1?`Éléments ${S0+1} à ${S1} débloqués`:`Élément ${S1} débloqué`} !</b><small>${crossed>1?'Ils t\'attendent':'Il t\'attend'} juste après.</small>`
-    : S1>=10 ? (last?'<b>Arène complète !</b><small>La suivante arrive bientôt.</small>':'<b>Arène complète !</b><small>Le portail est ouvert.</small>')
+    : S1>=N ? (last?'<b>Arène complète !</b><small>La suivante arrive bientôt.</small>':'<b>Arène complète !</b><small>Le portail est ouvert.</small>')
     : sessions<=1 ? `<b>Plus que ${fmtDur(leftMs)} !</b><small>Encore une session comme celle-là et c'est débloqué.</small>`
     : `<b>Plus que ${fmtDur(leftMs)}</b><small>Encore ${sessions} sessions comme celle-là.</small>`;
   const matId=r.mat;
@@ -5519,7 +5536,7 @@ totalWorkH=function(){ return Math.max(0,_mqTotal()+mqExtra()); };
 // --- Arènes : aller directement à l'élément voulu (en avant comme en arrière), sans carte de révélation ---
 function arenaJump(i,n){
   if(typeof arHoldLook!=='undefined' && arHoldLook) return;
-  i=Math.max(0,Math.min(ARENAS.length-1,i)); n=Math.max(0,Math.min(10,n));
+  i=Math.max(0,Math.min(ARENAS.length-1,i)); n=Math.max(0,Math.min(arN(i),n));
   try{ localStorage.removeItem(ARENA_OFF_KEY); }catch(e){}
   data.arena=i;
   mqSetExtra(arenaAt(i,n)+1e-6-_mqTotal());
@@ -5540,9 +5557,9 @@ function mqPaint(){
     +'<div class="mqlbl">Données</div><div class="mqrow"><button onclick="mqFillAsk()">Remplir l\'appli</button><button onclick="mqEmpty()">Tout vider</button></div>'
     +'<div class="mqlbl">Arène</div><div class="mqrow">'+ARENAS.map((a,k)=>'<button class="'+(k===i?'on':'')+'" onclick="arenaJump('+k+',0)">Arène '+(k+1)+'</button>').join('')+'</div>'
     +'<div class="mqcur"><button onclick="arenaJump('+i+','+(n-1)+')" '+(n<=0?'disabled':'')+' aria-label="Élément précédent">‹</button>'
-    +'<div><b>Élément '+n+' / 10</b><small>'+escapeH(name)+'</small></div>'
-    +'<button onclick="arenaJump('+i+','+(n+1)+')" '+(n>=10?'disabled':'')+' aria-label="Élément suivant">›</button></div>'
-    +'<div class="mqgrid">'+Array.from({length:11},(_,k)=>'<button class="'+(k===n?'on':'')+'" onclick="arenaJump('+i+','+k+')">'+k+'</button>').join('')+'</div>'
+    +'<div><b>Élément '+n+' / '+arN(i)+'</b><small>'+escapeH(name)+'</small></div>'
+    +'<button onclick="arenaJump('+i+','+(n+1)+')" '+(n>=arN(i)?'disabled':'')+' aria-label="Élément suivant">›</button></div>'
+    +'<div class="mqgrid">'+Array.from({length:arN(i)+1},(_,k)=>'<button class="'+(k===n?'on':'')+'" onclick="arenaJump('+i+','+k+')">'+k+'</button>').join('')+'</div>'
     +'<div class="mqrow"><button onclick="arSpotlight('+i+','+n+',true)" '+(n<1?'disabled':'')+'>Voir le changement</button></div>'
     +'<div class="mqlbl">Rejouer</div><div class="mqrow">'
     +'<button onclick="mqReplayGauge(false)">La jauge</button><button onclick="mqReplayGauge(true)">Jauge + élément</button>'
@@ -5560,7 +5577,7 @@ function mqPaint(){
 function mqBusy(){ return !!document.querySelector('.arwarp,.argauge:not(.leaving),.arintro,.arspot'); }
 function mqReplayGauge(unlock){
   if(mqBusy()) return; let i=arenaIdx();
-  if(arenaStep(i)>=10) arenaJump(i,8);
+  if(arenaStep(i)>=arN(i)) arenaJump(i,arN(i)-2);
   i=arenaIdx(); const H=totalWorkH(), next=arenaAt(i,arenaStep(i)+1);
   const g = unlock ? (next-H)+0.25 : Math.max(10/60, Math.min(0.75,(next-H)*0.6));
   if(unlock) mqSetExtra(mqExtra()+g);   // la carte « ??? » se retournera à la fermeture de la jauge (queueStepReveal)
@@ -5568,7 +5585,7 @@ function mqReplayGauge(unlock){
   openGauge({i, from:arenaPos(i,H), to:arenaPos(i,H+g), gained:g, H:H+g, mat:m?m.id:null, done:false});
 }
 function mqReplayReveal(){
-  if(mqBusy()) return; const i=arenaIdx(), n=Math.max(1,Math.min(10,arenaStep(i)));
+  if(mqBusy()) return; const i=arenaIdx(), n=Math.max(1,Math.min(arN(i),arenaStep(i)));
   arenaJump(i,n); openStepReveal(i,n);
 }
 function mqReplayPortal(){
