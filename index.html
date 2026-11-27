@@ -1781,7 +1781,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261125-205806';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261127-155159';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -1914,7 +1914,8 @@ const ARENAS=[
       2:{'--ink':'#000000','--line':'#000000','--primary':'#000000','--ring':'rgba(255,212,59,.55)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : le papier, les contours, les ombres… jusqu\'au relief complet.',
   // 25/11 (Eric : « trop d'éléments, on voit pas la diff ») : 10 niveaux visuels regroupés en 6 éléments (grp = dernier niveau de chaque élément).
-  grp:[2,4,6,8,9,10], steps:['Le papier et les contours','Les ombres et le gras','Le jaune et les couleurs','Le gros bouton et le surligneur','Les barres','Le relief']},
+  // at = heures (depuis le début de l'arène) où chaque élément arrive — heures pile (27/11, Eric : « pas 1 h 47, c'est moche »).
+  grp:[2,4,6,8,9,10], at:[1,2,3,4,6,8], steps:['Le papier et les contours','Les ombres et le gras','Le jaune et les couleurs','Le gros bouton et le surligneur','Les barres','Le relief']},
  {k:'widgets', nom:'Arène 2', d:10, desc:'Verre dépoli et dégradés.', wc:'#A78BFA', fx:['#FF7A59','#6A5CFF','#00B3A4','#FFD76A','#FFFFFF'], swatch:'linear-gradient(135deg,#FF7A59,#6A5CFF,#00B3A4)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#A1A1A6','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
@@ -1922,7 +1923,7 @@ const ARENAS=[
       3:{'--bg2':'rgba(255,255,255,.16)','--card':'rgba(255,255,255,.14)','--line':'rgba(255,255,255,.22)','--shadow':'0 10px 30px rgba(0,0,0,.16)'},
       4:{'--primary':'#FFD76A','--ring':'rgba(255,215,106,.28)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau arrive : la nuit, les couleurs, le verre… jusqu\'à l\'aurore.',
-  grp:[3,5,6,7,8,9,10], steps:['La nuit et le verre','Les gros chiffres et le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
+  grp:[3,5,6,7,8,9,10], at:[1,2,3,4,6,8,10], steps:['La nuit et le verre','Les gros chiffres et le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
  {k:'arcade', nom:'Arène 3', d:12, desc:'Néons et pixels.', wc:'#FF4FD8', fx:['#3DFF8B','#FFE14D','#FF4FD8','#4DE1FF','#FFFFFF'], swatch:'linear-gradient(135deg,#0B0F1A 50%,#FF4FD8 50%)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#B0B0B5','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
@@ -1932,12 +1933,11 @@ const ARENAS=[
       6:{'--rouge':'#FF5C7A','--orange':'#FFB347','--jaune':'#FFE14D','--vert':'#3DFF8B','--vertc':'#D4FF3D'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : la nuit, le terminal, les pixels, le néon… jusqu\'à la borne complète.',
   // Niveau 10 coupé en deux (25/11) : 10 = la barre qui balaye l'écran, 11 = les points qui clignotent + la borne complète.
-  lvMax:11, curve:[0,.03125,.0625,.125,.1875,.28125,.375,.5,.625,.8125,.90625,1],
-  grp:[3,5,6,7,9,10,11], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']}
+  lvMax:11,
+  grp:[3,5,6,7,9,10,11], at:[1,2,4,6,8,10,12], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']}
 ];
 // Prévu à terme : 10 arènes, de plus en plus longues (8 · 10 · 12 · 15 · 18 · 22 · 26 · 30 · 35 · 40 h) — 13/11, Eric : « trop long ».
 // Dans chaque arène, les éléments arrivent vite au début puis ralentissent (Arène 1 : 15 min, 30 min, 1 h, 1 h 30, 2 h 15, 3 h, 4 h, 5 h, 6 h 30, 8 h).
-const ARENA_CURVE=[0,.03125,.0625,.125,.1875,.28125,.375,.5,.625,.8125,1];   // part de la durée de l'arène à laquelle l'élément n est atteint
 THEMES.arene={label:'Arène', vars:{}};
 const ARENA_PEND_KEY="suivi-revisions-bac-arenapend";   // carte « ??? » ouverte mais pas encore fermée : rouverte au prochain lancement (appli fermée pendant la carte)
 const ARENA_SEEN_KEY="suivi-revisions-bac-arenaseen3";   // 3 (25/11) : éléments regroupés — « vu » compte en éléments, plus en niveaux
@@ -1954,12 +1954,12 @@ function totalWorkH(){
 }
 function arenaIdx(){ const i=(typeof data!=='undefined'&&data.arena)||0; return Math.min(Math.max(0,i),ARENAS.length-1); }
 function arenaStart(i){ return ARENAS.slice(0,i).reduce((s,a)=>s+a.d,0); }
-// Heure (cumulée) où l'élément n de l'arène i est atteint, et position continue 0…10 dans l'arène pour h heures (courbe ARENA_CURVE).
+// Heure (cumulée) où l'élément n de l'arène i est atteint, et position continue 0…10 dans l'arène pour h heures (paliers A.at).
 // Éléments (ce qu'on gagne et révèle) ≠ niveaux visuels (règles CSS as1…asN, couleurs lv) : un élément = un ou plusieurs niveaux (A.grp).
 function arN(i){ return ARENAS[i].grp.length; }                       // nombre d'éléments de l'arène
 function arLvMax(i){ return ARENAS[i].lvMax||10; }                    // nombre de niveaux visuels
 function arLv(i,e){ return e<=0?0:ARENAS[i].grp[Math.min(e,arN(i))-1]; }   // niveau visuel atteint avec e éléments
-function arFrac(i,e){ return (ARENAS[i].curve||ARENA_CURVE)[arLv(i,e)]; }   // part de la durée de l'arène où l'élément e est atteint
+function arFrac(i,e){ const A=ARENAS[i]; return e<=0?0:A.at[Math.min(e,arN(i))-1]/A.d; }   // part de la durée de l'arène où l'élément e est atteint (A.at : heures pile)
 function arenaAt(i,n){ return arenaStart(i)+ARENAS[i].d*arFrac(i,Math.max(0,Math.min(arN(i),n))); }
 function arenaPos(i,h){ const N=arN(i), f=(h-arenaStart(i))/ARENAS[i].d; if(!(f>0)) return 0; if(f>=1-1e-12) return N;
   let n=0; while(n<N-1 && arFrac(i,n+1)<=f+1e-12) n++; return Math.min(N, n+(f-arFrac(i,n))/(arFrac(i,n+1)-arFrac(i,n))); }
@@ -2592,7 +2592,7 @@ function openArenaIntro(i){
   document.addEventListener('keydown',onKey);
   requestAnimationFrame(()=>o.classList.add('show'));
 }
-// ---------- Mini-révélation d'un nouvel élément (de plus en plus espacés, voir ARENA_CURVE) ----------
+// ---------- Mini-révélation d'un nouvel élément (de plus en plus espacés, voir A.at) ----------
 // Une carte « ??? » tremble et se retourne sur l'élément gagné, puis l'élément gagné s'illumine 5 s dans l'appli.
 // Attend que l'écran soit libre (pas de session plein écran, de bilan, de saisie, de portail…).
 let stepRevealT=null;
