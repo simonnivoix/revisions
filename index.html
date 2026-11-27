@@ -1302,7 +1302,11 @@
   body[data-arena=arcade].as6 .seclabel .t{color:#4DE1FF} body[data-arena=arcade].as6 .seclabel .t::before{content:"// ";color:#6E7891}
   /* 7 Les barres segmentées */
   body[data-arena=arcade].as7 :is(.mcard .pbar,.chap .bar,.prevrow .pbar2){height:12px;background:#1C2438}
-  body[data-arena=arcade].as7 :is(.mcard .pbar,.chap .bar,.prevrow .pbar2)>span{background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),#0B0F1A calc(10% - 3px) 10%)!important;box-shadow:0 0 10px rgba(255,255,255,.25)}
+  body[data-arena=arcade].as7 :is(.mcard .pbar,.chap .bar,.prevrow .pbar2)>span{box-shadow:0 0 10px rgba(255,255,255,.25)}
+  /* Segments dessinés PAR-DESSUS la barre (27/11) : avant, un background-image forcé remplaçait le dégradé rouge→vert de la maîtrise → barres grises */
+  body[data-arena=arcade].as7 :is(.mcard .pbar,.chap .bar,.prevrow .pbar2){position:relative}
+  body[data-arena=arcade].as7 :is(.mcard .pbar,.chap .bar,.prevrow .pbar2)::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),#0B0F1A calc(10% - 3px) 10%)}
   /* 8 Le bouton qui clignote */
   body[data-arena=arcade].as8.as8 :is(.cta,.tbcta,.bigwork):not(:disabled){background:transparent;color:#FFE14D;border:3px solid #FFE14D;letter-spacing:.08em;box-shadow:0 0 14px rgba(255,225,77,.35);animation:arcBlink 1.4s steps(1) 6}   /* 6 fois puis s'arrête (clignoter sans fin gêne) */
   @keyframes arcBlink{50%{background:#FFE14D;color:#0B0F1A}}
@@ -1432,7 +1436,9 @@
   .amisbadge{background:var(--rouge);color:#fff;border-radius:999px;font-size:12px;font-weight:700;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
   .amislist{display:flex;flex-direction:column;gap:8px}
   .amisrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}
-  .amisrow.big{grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px}
+  .amisrow.big{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'av id x' 'av nums x';gap:2px 10px}
+  .amisrow.big .amav{grid-area:av}.amisrow.big .amid{grid-area:id}.amisrow.big .amrm{grid-area:x}
+  .amisrow.big .amnums{grid-area:nums;flex-direction:row;justify-content:flex-start;gap:12px;color:var(--muted)}
   .amav{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1px solid var(--line)}
   .amav svg{width:36px;height:auto;max-height:34px}
   .amid b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:700}
@@ -1824,7 +1830,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261127-214410';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261127-220556';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -3044,8 +3050,8 @@ async function logout(){
   localStorage.removeItem(SYNC_KEY);
   data=prepare(clone(DEFAULT)); current=null;
   sessPlan=[]; planDraft=''; agEst=null; agItems=[]; agDraft=''; agTitle=''; agOpen=false; agMat=null; agDayISO=null; tachesOpen=false; agUrg=agImp=agMore=false; qOpen={}; pendingTask=null; taskGoal=null; debrief=null; armed=null; goalMin=null; pomoCount=null; sessMode='libre'; pomoMin=25;   // rien du compte précédent dans le lanceur
-  try{ localStorage.removeItem(LASTSESS_KEY); localStorage.removeItem(DEBRIEF_KEY); localStorage.removeItem(AMIS_KEY); }catch(e){}
-  amis=null; amisMe=null; amisLastStats=''; amisOff=false;   // amis du compte précédent oubliés
+  try{ localStorage.removeItem(LASTSESS_KEY); localStorage.removeItem(DEBRIEF_KEY); }catch(e){}
+  amisReset();   // amis du compte précédent oubliés
   render();
   try{ localStorage.removeItem(ARENA_SEEN_KEY); localStorage.removeItem(ARENA_PEND_KEY); }catch(e){}   // après render() : sinon il réécrit {0,0} et la reconnexion rejouerait toutes les révélations
   showAuthGate('login');
@@ -3183,8 +3189,18 @@ window.addEventListener('pagehide', flushSync);   // on quitte l'appli (tel verr
 window.addEventListener('focus', pullIfNewer);
 
 // -- Écran de connexion (page pleine, pas une modale transitoire — pas d'annulation possible) --
-function showAuthGate(mode){ document.getElementById('authgate').classList.remove('hidden'); renderAuthGate(mode||'login'); }
-function hideAuthGate(){ document.getElementById('authgate').classList.add('hidden'); }
+// Écran de connexion sans compte (déconnexion, 1er lancement) : couleurs neutres. Avant (27/11), après une déconnexion les données
+// repartent à 0 → l'arène retombe à l'élément 0, tout gris, et l'écran de connexion devenait gris. Le style revient à la connexion.
+function neutralAuthLook(){
+  if(authSession) return;   // reconnexion avec la session encore là (« Se reconnecter ») : on garde le style d'arène
+  const b=document.body, root=document.documentElement;
+  delete b.dataset.arena; delete b.dataset.arfix; delete b.dataset.arv; b.classList.remove('isdark');
+  for(let n=1;n<=11;n++) b.classList.remove('as'+n);
+  Object.entries(LIGHT_DEFAULTS).forEach(([k,v])=>root.style.setProperty(k,v));
+}
+function showAuthGate(mode){ document.getElementById('authgate').classList.remove('hidden'); neutralAuthLook(); renderAuthGate(mode||'login'); }
+function hideAuthGate(){ const g=document.getElementById('authgate'), was=!g.classList.contains('hidden'); g.classList.add('hidden');
+  if(was && typeof data!=='undefined') applyTheme(curTheme()); }   // le thème choisi (Arène, Sombre…) revient
 function renderAuthGate(mode){
   if(mode==='forgot'){ renderAuthForgot(); return; }
   if(mode==='reset'){ renderAuthReset(); return; }
@@ -3320,7 +3336,7 @@ async function submitAuth(kind){
     } else {
       await login(email,pw);
       if(reauthUid && authSession.user.id!==reauthUid){   // reconnexion sur un AUTRE compte : ne jamais mélanger les données
-        data=prepare(clone(DEFAULT)); current=null; try{ localStorage.removeItem(SYNC_KEY); }catch(e){} syncedJSON=null; }
+        data=prepare(clone(DEFAULT)); current=null; try{ localStorage.removeItem(SYNC_KEY); }catch(e){} syncedJSON=null; amisReset(); }
     }
     reauthUid=null; authExpired=false; document.getElementById('reauthBar')?.remove();
     hideAuthGate();
@@ -3577,7 +3593,9 @@ function openAgNewFab(){ agOpen=true; refreshTemps(); const p=document.querySele
 // Caché quand le vrai bouton « Nouvelle tâche » est déjà visible à l'écran (pas de doublon).
 function agFabSync(){ const f=document.querySelector('.agfab'); if(!f) return;
   const vis=el=>{ const r=el&&el.getBoundingClientRect(); return !!r && r.top<innerHeight-150 && r.bottom>0; };
-  f.classList.toggle('away', vis(document.querySelector('.agnew')) || vis(document.querySelector('.qentry'))); }   // pas par-dessus la carte « Mes priorités »
+  const low=el=>{ const r=el&&el.getBoundingClientRect(); return !!r && r.bottom>innerHeight-170 && r.top<innerHeight; };   // bouton du lanceur au niveau du « + Tâche »
+  f.classList.toggle('away', vis(document.querySelector('.agnew')) || vis(document.querySelector('.qentry'))
+    || [...document.querySelectorAll('#temps .bigbtn')].some(low)); }   // pas par-dessus « Respirer puis travailler » (QA 27/11)   // pas par-dessus la carte « Mes priorités »
 window.addEventListener('scroll', ()=>{ if(page==='session') agFabSync(); }, {passive:true});
 function closeAgNew(){ agOpen=false; agItems=[]; agDraft=''; agTitle=''; agEst=null; agMat=null; agDayISO=null; refreshTemps(); }   // panneau rouvert = vierge (QA 08/11 : jour d'avant gardé → tâche créée le mauvais jour)
 function agAll(){ return agItems.concat(agDraft.trim()?[agDraft.trim().slice(0,120)]:[]); }   // une étape tapée mais pas encore ajoutée compte
@@ -5586,8 +5604,12 @@ function qFlip(id,k){ const t=(data.todos||[]).find(x=>x.id===id); if(!t) return
 // Tables + fonctions côté base : supabase/amis.sql (à coller une fois). Seulement en ligne et connecté.
 // ⚠️ `var` (pas let/const) : renderAccueil() appelle amisCard() au premier render(), avant que cette partie du script soit lue.
 var AMIS_KEY="suivi-revisions-bac-amis";
-var amis=null, amisMe=null, amisOff=false, amisBusy=false, amisLastStats='', amisLastAt=0, amisMsg='', amisStale=false;
+var amis=null, amisMe=null, amisOff=false, amisBusy=false, amisLastStats='', amisLastAt=0, amisMsg='', amisStale=false, amisRetry=0, amisProfP=null;
+// Oublie tout ce qui concerne les amis du compte courant (déconnexion, reconnexion sur un autre compte).
+function amisReset(){ amis=null; amisMe=null; amisLastStats=''; amisOff=false; amisStale=false; amisRetry=0; amisProfP=null; try{ localStorage.removeItem(AMIS_KEY); }catch(e){} }
 try{ amis=JSON.parse(localStorage.getItem(AMIS_KEY)||'null'); }catch(e){ amis=null; }
+// Le 1er render() a eu lieu AVANT cette ligne (amis encore vide) : on redessine l'Accueil pour montrer la liste gardée sur l'appareil.
+if(amis && amisOn() && page==='accueil') setTimeout(()=>{ if(!document.querySelector('.amisw') && !uiBusy()) render(); },0);
 function amisOn(){ return supaConfigured() && !!authSession && !amisOff; }
 function weekStartMs(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); }
 function weekWorkMs(){ const w=weekStartMs(); return (data.sessions||[]).reduce((s,x)=>{ const t=Date.parse(x.start); return x.end&&t>=w ? s+Math.max(0,Date.parse(x.end)-t) : s; },0); }
@@ -5603,7 +5625,12 @@ async function supaRpc(fn, args){
   const t=await r.text(); return t ? JSON.parse(t) : null;
 }
 // Mon profil (code + pseudo) ; créé au premier passage avec un code libre.
-async function ensureProfile(){
+function ensureProfile(){   // une seule création à la fois (refreshAmis et syncAmisStats peuvent l'appeler ensemble)
+  if(amisMe && authSession && amisMe.uid===authSession.user.id) return Promise.resolve(amisMe);
+  if(!amisProfP) amisProfP=ensureProfile0().finally(()=>{ amisProfP=null; });
+  return amisProfP;
+}
+async function ensureProfile0(){
   const uid=authSession.user.id;
   if(amisMe && amisMe.uid===uid) return amisMe;
   if(!(await freshToken())) throw new Error('offline');
@@ -5612,7 +5639,7 @@ async function ensureProfile(){
   if(!r.ok) throw new Error('profile '+r.status);
   const j=await r.json();
   if(j && j[0]){ amisMe={uid, code:j[0].code, pseudo:j[0].pseudo||''}; return amisMe; }
-  const pseudo=((authSession.user.email||'').split('@')[0]||'Moi').slice(0,20), s=myStats();
+  const pseudo='', s=myStats();   // pas le début de l'email : quiconque a ton code verrait ton pseudo avant que tu acceptes
   for(let k=0;k<6;k++){
     const code=amisNewCode();
     r=await fetch(SUPA_REST+'/rest/v1/profiles', {method:'POST', headers:amisJSONHeaders({Prefer:'return=minimal'}),
@@ -5651,13 +5678,15 @@ async function refreshAmis(){
   if(!amisOn() || amisBusy) return;
   amisBusy=true; amisLastAt=Date.now();
   try{
-    const me=await ensureProfile(), list=await supaRpc('list_friends',{});
+    const who=()=>authSession?authSession.user.id:null, uid=who(), me=await ensureProfile(), list=await supaRpc('list_friends',{});
+    if(who()!==uid) return;   // déconnecté (ou autre compte) pendant la requête : ne rien écrire
     const next={me:{code:me.code, pseudo:me.pseudo}, list:Array.isArray(list)?list:[]}, changed=JSON.stringify(next)!==JSON.stringify(amis);
-    amis=next; try{ localStorage.setItem(AMIS_KEY, JSON.stringify(amis)); }catch(e){}
+    amis=next; amisRetry=0; try{ localStorage.setItem(AMIS_KEY, JSON.stringify(amis)); }catch(e){}
     if(document.querySelector('#modal .amispanel')){ if(document.activeElement?.id!=='amCode') paintAmis(); }
-    else if(changed||amisStale){ if(page==='accueil' && !uiBusy()){ amisStale=false; render(); } else amisStale=true; }   // écran occupé : on redessine au prochain passage
+    // aussi si la carte manque à l'écran : l'Accueil a pu être dessiné avant que `amis` soit lu (bug du 27/11)
+    else if(changed||amisStale||(page==='accueil' && !!amisCard() && !document.querySelector('.amisw'))){ if(page==='accueil' && !uiBusy()){ amisStale=false; render(); } else amisStale=true; }   // écran occupé : on redessine au prochain passage
   }catch(e){ if(amisOff){ if(page==='accueil' && !uiBusy()) render(); }
-    else if(!amis) setTimeout(()=>{ amisLastAt=0; refreshAmis(); }, 8000); }   // 1er essai raté (connexion qui se renouvelait…) : on réessaie vite, pas dans 1 min
+    else if(!amis && amisRetry<3 && !authExpired && !document.hidden){ amisRetry++; setTimeout(()=>{ amisLastAt=0; refreshAmis(); }, 8000); } }   // 1er essai raté (connexion qui se renouvelait…) : on réessaie vite, pas dans 1 min
   finally{ amisBusy=false; }
 }
 function amisRow(f, big){
@@ -5695,7 +5724,8 @@ function paintAmis(force, enter){
     <div class="phead"><span>Amis</span><button class="iconbtn" aria-label="Fermer" onclick="closeModal(null)">${ic('x')}</button></div>
     <div class="amcode"><small>Ton code ami</small><b>${me.code?escapeH(me.code):'…'}</b>
       <div class="amcodebtns"><button class="mdbtn amcopy" id="amCopy" onclick="shareAmisCode()" ${me.code?'':'disabled'}>${navigator.share?'Partager mon code':'Copier mon code'}</button>
-        <button class="mdbtn" onclick="editPseudo()">Pseudo : ${escapeH(me.pseudo||'—')}</button></div></div>
+        <button class="mdbtn${me.pseudo?'':' primary'}" onclick="editPseudo()">${me.pseudo?'Pseudo : '+escapeH(me.pseudo):'Choisis ton pseudo'}</button></div></div>
+    ${me.pseudo?'':'<p class="ammsg">Choisis un pseudo : c\'est le nom que tes amis verront.</p>'}
     <p class="amh">Ajouter un ami</p>
     <div class="amadd"><input id="amCode" class="mdinput" maxlength="8" placeholder="Son code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"
         value="${escapeH(prev)}" onkeydown="if(event.key==='Enter'){event.preventDefault();addAmi()}"><button class="mdbtn primary" onclick="addAmi()">Envoyer</button></div>
@@ -5728,7 +5758,7 @@ async function answerAmi(id, ok){
 }
 async function removeAmi(id, friend){
   const f=((amis&&amis.list)||[]).find(x=>x.user_id===id);
-  if(friend && !(await uiConfirm(`Retirer ${f?f.pseudo:'cet ami'} de tes amis ?`,{title:'Retirer un ami', ok:'Retirer', danger:true}))){ paintAmis(true); return; }
+  if(friend && !(await uiConfirm(`Retirer ${f?f.pseudo:'cet ami'} de tes amis ?`,{title:'Retirer un ami', ok:'Retirer', danger:true}))){ setTimeout(()=>paintAmis(true),0); return; }
   try{ await supaRpc('remove_friend',{other:id}); amisMsg=''; }catch(e){ amisMsg=amisErr(e); }
   await refreshAmis(); render(); paintAmis(true);
 }
@@ -5749,7 +5779,7 @@ async function editPseudo(){
   const v=await uiPrompt(cur,{title:'Ton pseudo', ok:'Valider', message:'C\'est le nom que tes amis verront.'});
   const p=(v||'').trim().slice(0,20);
   if(p && p!==cur){ try{ await ensureProfile(); await patchProfile({pseudo:p}); amisMe.pseudo=p; if(amis&&amis.me) amis.me.pseudo=p; amisMsg='Pseudo changé.'; }catch(e){ amisMsg=amisErr(e); } }
-  paintAmis(true);
+  setTimeout(()=>paintAmis(true),0);
 }
 // Rafraîchit au démarrage, au retour sur la page et toutes les 60 s quand elle est visible.
 setTimeout(refreshAmis, 1500);
