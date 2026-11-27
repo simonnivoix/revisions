@@ -1824,7 +1824,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261127-213629';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261127-214410';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -2947,7 +2947,7 @@ function authHeaders(){ return {apikey:SUPABASE_ANON_KEY, Authorization:'Bearer 
 function applySession(s){
   authSession = {access_token:s.access_token, refresh_token:s.refresh_token,
     expires_at: Date.now() + (s.expires_in||3600)*1000, user:{id:s.user.id, email:s.user.email}};
-  saveAuth(authSession); authState='online'; scheduleRefresh();
+  saveAuth(authSession); authState='online'; scheduleRefresh(); updateSbFoot();
 }
 
 // Confirmation d'email ACTIVÉE côté Supabase : l'inscription ne renvoie pas de session tant que
@@ -3071,7 +3071,7 @@ async function pushToCloud(){
     const r=await fetch(SUPA_REST+'/rest/v1/user_data', {method:'POST', keepalive: body.length<60000,   // keepalive : survit à l'appli mise en arrière-plan
       headers:Object.assign({'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'}, authHeaders()),
       body});
-    if(r.ok){ authState='online'; const m=loadSyncMeta(); m.lastLocalChangeAt=now; m.dirty=syncPending; saveSyncMeta(m); syncAmisStats(); }
+    if(r.ok){ authState='online'; updateSbFoot(); const m=loadSyncMeta(); m.lastLocalChangeAt=now; m.dirty=syncPending; saveSyncMeta(m); syncAmisStats(); }
     else if(r.status===401){ authState='offline'; syncPending=true; syncedJSON=null; refreshSession(); }
     else { authState='offline'; syncPending=true; syncedJSON=null; }
   }catch(e){ authState='offline'; syncPending=true; syncedJSON=null; }
@@ -3155,6 +3155,7 @@ async function pullIfNewer(){
   pulling=true;
   try{
     const cloud=await pullFromCloud(), meta=loadSyncMeta();
+    if(authState!=='online'){ authState='online'; updateSbFoot(); }   // la relecture a marché : le pied repasse à « Synchronisé » même si rien n'a changé (avant : restait « Compte hors ligne »)
     // On compare le CONTENU, pas les heures : l'horloge du tel et celle de l'ordi peuvent être décalées.
     // Rien en attente d'envoi ici (ni en cours d'envoi) → le cloud est la vérité.
     if(!cloud || syncPending || pushing || uiBusy()) return;
@@ -5655,7 +5656,8 @@ async function refreshAmis(){
     amis=next; try{ localStorage.setItem(AMIS_KEY, JSON.stringify(amis)); }catch(e){}
     if(document.querySelector('#modal .amispanel')){ if(document.activeElement?.id!=='amCode') paintAmis(); }
     else if(changed||amisStale){ if(page==='accueil' && !uiBusy()){ amisStale=false; render(); } else amisStale=true; }   // écran occupé : on redessine au prochain passage
-  }catch(e){ if(amisOff && page==='accueil' && !uiBusy()) render(); }
+  }catch(e){ if(amisOff){ if(page==='accueil' && !uiBusy()) render(); }
+    else if(!amis) setTimeout(()=>{ amisLastAt=0; refreshAmis(); }, 8000); }   // 1er essai raté (connexion qui se renouvelait…) : on réessaie vite, pas dans 1 min
   finally{ amisBusy=false; }
 }
 function amisRow(f, big){
