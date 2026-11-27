@@ -1426,6 +1426,49 @@
              background:var(--card);color:var(--ink);border:2px solid var(--orange);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;font-weight:600}
   .reauthbar button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--primary);color:var(--onp,#fff);font:inherit;font-weight:700;cursor:pointer;flex-shrink:0}
   @media (min-width:821px){ .reauthbar{bottom:24px;left:calc(50% + var(--sbw)/2)} }
+  /* Amis (27/11) : carte « Mes amis » de l'Accueil + fenêtre « Amis » */
+  .amisw .seclabel{align-items:center}
+  .amislink{background:none;border:none;color:var(--primary);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:0 4px}
+  .amisbadge{background:var(--rouge);color:#fff;border-radius:999px;font-size:12px;font-weight:700;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+  .amislist{display:flex;flex-direction:column;gap:8px}
+  .amisrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}
+  .amisrow.big{grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px}
+  .amav{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1px solid var(--line)}
+  .amav svg{width:36px;height:auto;max-height:34px}
+  .amid b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:700}
+  .amnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .amid small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .amlive{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--vert)}
+  .amlive i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--vert);flex-shrink:0}
+  .amlive i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--vert);animation:amPulse 2s var(--ease-out) infinite}
+  @keyframes amPulse{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.6);opacity:0}}
+  .amnums{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:13px;font-weight:600;white-space:nowrap}
+  .amnums span{display:inline-flex;align-items:center;gap:4px}
+  .amid .amwk{margin-top:1px}
+  .amadd .mdinput::placeholder{text-transform:none;letter-spacing:0}
+  @media (max-width:520px){ .amisrow.big{gap:8px;padding:10px} .amisrow.big .amav{width:38px;height:38px} .amisrow.big .amav svg{width:30px} }
+  .amrm{width:44px;height:44px}
+  .amisempty,.amisreq{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:14px;cursor:pointer;color:var(--ink);font-family:inherit;font-size:14px;text-align:left;min-height:44px}
+  .amisreq{border-style:solid;border-color:var(--primary);margin-bottom:8px}
+  .amislink,.amisempty,.amisreq{transition:transform .16s var(--ease-out),background-color .15s ease;-webkit-user-select:none;user-select:none}
+  .amislink:active,.amisempty:active,.amisreq:active{transform:scale(.97)}
+  @media (hover:hover) and (pointer:fine){ .amisempty:hover,.amisreq:hover{background:var(--bg2)} }
+  .amispanel{max-width:460px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+  .amispanel.amenter .amisrow{animation:amIn .3s var(--ease-out) backwards}
+  .amispanel.amenter .amisrow:nth-child(2){animation-delay:45ms}.amispanel.amenter .amisrow:nth-child(3){animation-delay:80ms}.amispanel.amenter .amisrow:nth-child(n+4){animation-delay:105ms}
+  @keyframes amIn{from{opacity:0;transform:translateY(6px)}}
+  .amcopy{transition:filter .2s ease,opacity .2s ease}.amcopy.swap{filter:blur(2px);opacity:.6}
+  .amcode{text-align:center;background:var(--bg2);border-radius:14px;padding:14px}
+  .amcode small{color:var(--muted);font-size:13px}
+  .amcode b{display:block;font-size:30px;font-weight:800;letter-spacing:.14em;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+  .amcodebtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .amadd{display:flex;gap:8px;align-items:stretch}
+  .amadd .mdinput{flex:1;margin:0;text-transform:uppercase;letter-spacing:.1em;font-size:16px}
+  .ammsg{min-height:18px;font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+  .amh{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 8px}
+  .amreq{display:flex;align-items:center;gap:8px;padding:4px 0}
+  .amreq b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){.amlive i::after{animation:none;opacity:0}.amispanel.amenter .amisrow{animation:none}}
   .hidden{display:none}
   .fade{animation:fade .25s ease}
   @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -1781,7 +1824,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261127-201256';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261127-213629';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -1831,6 +1874,7 @@ const ICONS = {
   'bowl':'<path d="M3 10c0 4.2 4 7.5 9 7.5s9-3.3 9-7.5"/><path d="M3 10c0-1.6 4-2.6 9-2.6s9 1 9 2.6"/><path d="M16.5 4.5l2.5 4.5"/>',
   'tree':'<path d="M12 3l5.5 8H14l4 6H6l4-6H6.5z"/><path d="M12 17v4"/>',
   'droplet':'<path d="M12 3s6 6.4 6 11a6 6 0 01-12 0c0-4.6 6-11 6-11z"/>',
+  'users':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M21.5 20a6.5 6.5 0 00-4.5-6.2"/>',
   'bell':'<path d="M6 8a6 6 0 1112 0c0 4.2 1.5 6.2 2 7H4c.5-.8 2-2.8 2-7z"/><path d="M9.5 19a2.5 2.5 0 005 0"/>',
 };
 function ic(name,size){ size=size||20; return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`; }
@@ -3000,7 +3044,8 @@ async function logout(){
   localStorage.removeItem(SYNC_KEY);
   data=prepare(clone(DEFAULT)); current=null;
   sessPlan=[]; planDraft=''; agEst=null; agItems=[]; agDraft=''; agTitle=''; agOpen=false; agMat=null; agDayISO=null; tachesOpen=false; agUrg=agImp=agMore=false; qOpen={}; pendingTask=null; taskGoal=null; debrief=null; armed=null; goalMin=null; pomoCount=null; sessMode='libre'; pomoMin=25;   // rien du compte précédent dans le lanceur
-  try{ localStorage.removeItem(LASTSESS_KEY); localStorage.removeItem(DEBRIEF_KEY); }catch(e){}
+  try{ localStorage.removeItem(LASTSESS_KEY); localStorage.removeItem(DEBRIEF_KEY); localStorage.removeItem(AMIS_KEY); }catch(e){}
+  amis=null; amisMe=null; amisLastStats=''; amisOff=false;   // amis du compte précédent oubliés
   render();
   try{ localStorage.removeItem(ARENA_SEEN_KEY); localStorage.removeItem(ARENA_PEND_KEY); }catch(e){}   // après render() : sinon il réécrit {0,0} et la reconnexion rejouerait toutes les révélations
   showAuthGate('login');
@@ -3026,7 +3071,7 @@ async function pushToCloud(){
     const r=await fetch(SUPA_REST+'/rest/v1/user_data', {method:'POST', keepalive: body.length<60000,   // keepalive : survit à l'appli mise en arrière-plan
       headers:Object.assign({'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'}, authHeaders()),
       body});
-    if(r.ok){ authState='online'; const m=loadSyncMeta(); m.lastLocalChangeAt=now; m.dirty=syncPending; saveSyncMeta(m); }
+    if(r.ok){ authState='online'; const m=loadSyncMeta(); m.lastLocalChangeAt=now; m.dirty=syncPending; saveSyncMeta(m); syncAmisStats(); }
     else if(r.status===401){ authState='offline'; syncPending=true; syncedJSON=null; refreshSession(); }
     else { authState='offline'; syncPending=true; syncedJSON=null; }
   }catch(e){ authState='offline'; syncPending=true; syncedJSON=null; }
@@ -3934,7 +3979,7 @@ function renderAccueil(){
   // Ordi : tableau de bord en colonnes qui tient sur un écran ; mobile : même ordre qu'avant (une colonne).
   const left = hello + (arenasOn()?arenaCard():'') + countdownBanner() + streak + stats + arenaWidgets() + cta;
   a.innerHTML = !data.matieres.length ? left + (tdayTasks.length||overdue.length?today:'') + subjects
-    : `<div class="accgrid"><div class="acol left">${left}<div class="recapw">${recap}</div></div><div class="acol right">${today}${bosser}${apercu}</div></div>`;
+    : `<div class="accgrid"><div class="acol left">${left}<div class="recapw">${recap}</div></div><div class="acol right">${today}${bosser}${amisCard()}${apercu}</div></div>`;
 }
 // Ouvre une matière depuis l'accueil (bascule sur l'onglet Matières en vue détail).
 function openMatiere(i){ current=i; page='matieres'; render(); window.scrollTo({top:0}); }
@@ -5534,6 +5579,181 @@ function qFlip(id,k){ const t=(data.todos||[]).find(x=>x.id===id); if(!t) return
     return out;
   };
 })();
+
+// ===================== AMIS (27/11) =====================
+// Code ami + demande à accepter ; chacun publie un RÉSUMÉ (arène, élément, série, temps, en session) dans `profiles`.
+// Tables + fonctions côté base : supabase/amis.sql (à coller une fois). Seulement en ligne et connecté.
+// ⚠️ `var` (pas let/const) : renderAccueil() appelle amisCard() au premier render(), avant que cette partie du script soit lue.
+var AMIS_KEY="suivi-revisions-bac-amis";
+var amis=null, amisMe=null, amisOff=false, amisBusy=false, amisLastStats='', amisLastAt=0, amisMsg='', amisStale=false;
+try{ amis=JSON.parse(localStorage.getItem(AMIS_KEY)||'null'); }catch(e){ amis=null; }
+function amisOn(){ return supaConfigured() && !!authSession && !amisOff; }
+function weekStartMs(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); }
+function weekWorkMs(){ const w=weekStartMs(); return (data.sessions||[]).reduce((s,x)=>{ const t=Date.parse(x.start); return x.end&&t>=w ? s+Math.max(0,Date.parse(x.end)-t) : s; },0); }
+function myStats(){ const i=arenaIdx(); return {arena:i, el:arenaVisStep(), N:arN(i), streak:streakDays(), today:todayWorkMs(), week:weekWorkMs(),
+  active: data.active ? (data.active.began||data.active.start) : null}; }
+function amisNewCode(){ const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint8Array(6); crypto.getRandomValues(a); return [...a].map(x=>C[x%C.length]).join(''); }
+function amisJSONHeaders(extra){ return Object.assign({'Content-Type':'application/json'}, extra||{}, authHeaders()); }
+async function supaRpc(fn, args){
+  if(!(await freshToken())) throw new Error('offline');
+  const r=await fetch(SUPA_REST+'/rest/v1/rpc/'+fn, {method:'POST', headers:amisJSONHeaders(), body:JSON.stringify(args||{})});
+  if(r.status===404){ amisOff=true; throw new Error('missing'); }   // tables pas encore créées : la section reste cachée
+  if(!r.ok) throw new Error('rpc '+r.status);
+  const t=await r.text(); return t ? JSON.parse(t) : null;
+}
+// Mon profil (code + pseudo) ; créé au premier passage avec un code libre.
+async function ensureProfile(){
+  const uid=authSession.user.id;
+  if(amisMe && amisMe.uid===uid) return amisMe;
+  if(!(await freshToken())) throw new Error('offline');
+  let r=await fetch(SUPA_REST+'/rest/v1/profiles?user_id=eq.'+encodeURIComponent(uid)+'&select=code,pseudo', {headers:authHeaders()});
+  if(r.status===404){ amisOff=true; throw new Error('missing'); }
+  if(!r.ok) throw new Error('profile '+r.status);
+  const j=await r.json();
+  if(j && j[0]){ amisMe={uid, code:j[0].code, pseudo:j[0].pseudo||''}; return amisMe; }
+  const pseudo=((authSession.user.email||'').split('@')[0]||'Moi').slice(0,20), s=myStats();
+  for(let k=0;k<6;k++){
+    const code=amisNewCode();
+    r=await fetch(SUPA_REST+'/rest/v1/profiles', {method:'POST', headers:amisJSONHeaders({Prefer:'return=minimal'}),
+      body:JSON.stringify({user_id:uid, code, pseudo, stats:Object.assign({}, s, {at:new Date().toISOString()})})});
+    if(r.ok){ amisMe={uid, code, pseudo}; amisLastStats=JSON.stringify(s); return amisMe; }
+    if(r.status===404){ amisOff=true; throw new Error('missing'); }
+    if(r.status!==409) throw new Error('profile '+r.status);   // 409 = code déjà pris : on en tire un autre
+  }
+  throw new Error('code');
+}
+async function patchProfile(fields){
+  if(!(await freshToken())) throw new Error('offline');
+  const r=await fetch(SUPA_REST+'/rest/v1/profiles?user_id=eq.'+encodeURIComponent(authSession.user.id),
+    {method:'PATCH', headers:amisJSONHeaders({Prefer:'return=minimal'}), body:JSON.stringify(Object.assign({updated_at:new Date().toISOString()}, fields))});
+  if(r.status===404){ amisOff=true; throw new Error('missing'); }
+  if(!r.ok) throw new Error('patch '+r.status);
+}
+// Appelée après chaque envoi réussi au cloud (pushToCloud) : publie le résumé s'il a changé.
+async function syncAmisStats(){
+  if(!amisOn()) return;
+  try{ const s=myStats(), k=JSON.stringify(s); if(k===amisLastStats) return;
+    await ensureProfile(); await patchProfile({stats:Object.assign({}, s, {at:new Date().toISOString()})}); amisLastStats=k;
+  }catch(e){}
+}
+// Chiffres d'un ami, corrigés s'ils sont périmés (il n'a pas ouvert l'appli depuis hier…).
+function friendView(s){
+  if(!s || typeof s!=='object') return null;
+  const now=Date.now(), at=Date.parse(s.at||'')||0, day=localDay(now), atDay=localDay(at), act=Date.parse(s.active||'')||0;
+  return {arena:Math.max(0,+s.arena||0), el:Math.max(0,+s.el||0), N:Math.max(0,+s.N||0),
+    streak: atDay>=addDays(day,-1) ? (+s.streak||0) : 0,
+    today: atDay===day ? (+s.today||0) : 0,
+    week: at>=weekStartMs() ? (+s.week||0) : 0,
+    live: !!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS};
+}
+async function refreshAmis(){
+  if(!amisOn() || amisBusy) return;
+  amisBusy=true; amisLastAt=Date.now();
+  try{
+    const me=await ensureProfile(), list=await supaRpc('list_friends',{});
+    const next={me:{code:me.code, pseudo:me.pseudo}, list:Array.isArray(list)?list:[]}, changed=JSON.stringify(next)!==JSON.stringify(amis);
+    amis=next; try{ localStorage.setItem(AMIS_KEY, JSON.stringify(amis)); }catch(e){}
+    if(document.querySelector('#modal .amispanel')){ if(document.activeElement?.id!=='amCode') paintAmis(); }
+    else if(changed||amisStale){ if(page==='accueil' && !uiBusy()){ amisStale=false; render(); } else amisStale=true; }   // écran occupé : on redessine au prochain passage
+  }catch(e){ if(amisOff && page==='accueil' && !uiBusy()) render(); }
+  finally{ amisBusy=false; }
+}
+function amisRow(f, big){
+  const v=friendView(f.stats), A=v?ARENAS[v.arena]:null;
+  const name=escapeH(f.pseudo||'Ami');
+  return `<div class="amisrow${big?' big':''}">
+    <span class="amav" style="background:${A?A.swatch:'var(--bg2)'}">${A?(ARENA_EMBLEMS[A.k]||''):ic('book',20)}</span>
+    <div class="amid"><b><span class="amnm">${name}</span>${v&&v.live?'<span class="amlive"><i></i>en train de réviser</span>':''}</b>
+      <small>${v ? `${escapeH(A?A.nom:'Arène '+(v.arena+1))} · élément ${v.el} / ${v.N||'?'}` : 'Pas encore de progression'}</small>${big&&v?`<small class="amwk">Cette semaine : ${fmtDur(v.week).replace(/ /g,' ')}</small>`:''}</div>
+    <div class="amnums">${v?`<span title="Série">${ic('flame',14)}${v.streak} j</span><span title="Aujourd'hui">${ic('clock',14)}${fmtDur(v.today).replace(/ /g,' ')}</span>`:''}</div>
+    ${big?`<button class="iconbtn amrm" aria-label="Retirer ${name}" onclick="removeAmi('${escapeH(f.user_id)}',true)">${ic('x',16)}</button>`:''}
+  </div>`;
+}
+// Carte « Mes amis » de l'Accueil (colonne de droite, sous « À travailler »).
+function amisCard(){
+  if(!amisOn() || !amis) return '';
+  const L=amis.list||[], inc=L.filter(x=>x.direction==='in');
+  const fr=L.filter(x=>x.direction==='friend').map(f=>({f, v:friendView(f.stats)}))
+    .sort((a,b)=>(b.v?.live?1:0)-(a.v?.live?1:0) || (b.v?.today||0)-(a.v?.today||0)).map(x=>x.f);
+  const badge=inc.length?`<span class="amisbadge" aria-label="${inc.length} demande${inc.length>1?'s':''}">${inc.length}</span>`:'';
+  return `<div class="amisw"><div class="seclabel"><span class="t">Mes amis</span>
+      <button class="amislink" onclick="openAmis()">${badge}${fr.length?'Gérer':'Ajouter'}</button></div>
+    ${inc.length?`<button class="amisreq" onclick="openAmis()">${ic('bell',16)}<span><b>${escapeH(inc[0].pseudo||'Quelqu\'un')}</b>${inc.length>1?` et ${inc.length-1} autre${inc.length>2?'s':''}`:''} veu${inc.length>1?'lent':'t'} être ton ami</span></button>`:''}
+    ${fr.length ? `<div class="amislist">${fr.map(f=>amisRow(f,false)).join('')}</div>`
+      : `<button class="amisempty" onclick="openAmis()">${ic('plus',18)}<span>Ajoute tes potes avec leur code et suis leur progression.</span></button>`}</div>`;
+}
+// Fenêtre « Amis » : mon code, ajouter, demandes, liste.
+function openAmis(){ amisMsg=''; paintAmis(true,true); refreshAmis(); }
+function paintAmis(force, enter){
+  const m=document.getElementById('modal'); if(!force && !m.querySelector('.amispanel')) return;
+  const me=amisMe||(amis&&amis.me)||{}, L=(amis&&amis.list)||[];
+  const inc=L.filter(x=>x.direction==='in'), out=L.filter(x=>x.direction==='out'), fr=L.filter(x=>x.direction==='friend');
+  const prev=document.getElementById('amCode')?.value||'';
+  m.innerHTML=`<div class="panel amispanel${enter?' amenter':''}" role="dialog" aria-modal="true" aria-label="Amis">
+    <div class="phead"><span>Amis</span><button class="iconbtn" aria-label="Fermer" onclick="closeModal(null)">${ic('x')}</button></div>
+    <div class="amcode"><small>Ton code ami</small><b>${me.code?escapeH(me.code):'…'}</b>
+      <div class="amcodebtns"><button class="mdbtn amcopy" id="amCopy" onclick="shareAmisCode()" ${me.code?'':'disabled'}>${navigator.share?'Partager mon code':'Copier mon code'}</button>
+        <button class="mdbtn" onclick="editPseudo()">Pseudo : ${escapeH(me.pseudo||'—')}</button></div></div>
+    <p class="amh">Ajouter un ami</p>
+    <div class="amadd"><input id="amCode" class="mdinput" maxlength="8" placeholder="Son code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"
+        value="${escapeH(prev)}" onkeydown="if(event.key==='Enter'){event.preventDefault();addAmi()}"><button class="mdbtn primary" onclick="addAmi()">Envoyer</button></div>
+    <p class="ammsg" role="status">${escapeH(amisMsg)}</p>
+    ${inc.length?`<p class="amh">Demandes reçues</p>`+inc.map(f=>`<div class="amreq"><b>${escapeH(f.pseudo||'?')}</b>
+      <button class="mdbtn primary" onclick="answerAmi('${escapeH(f.user_id)}',true)">Accepter</button><button class="mdbtn" onclick="answerAmi('${escapeH(f.user_id)}',false)">Refuser</button></div>`).join(''):''}
+    ${out.length?`<p class="amh">En attente de réponse</p>`+out.map(f=>`<div class="amreq"><b>${escapeH(f.pseudo||'?')}</b>
+      <button class="mdbtn" onclick="removeAmi('${escapeH(f.user_id)}',false)">Annuler</button></div>`).join(''):''}
+    <p class="amh">Mes amis${fr.length?` (${fr.length})`:''}</p>
+    ${fr.length?`<div class="amislist">${fr.map(f=>amisRow(f,true)).join('')}</div>`:`<p class="ammsg">Pas encore d'amis. Envoie ton code à tes potes.</p>`}
+  </div>`;
+  modalResolve=null; m.classList.remove('hidden');
+}
+function amisErr(e){ return e&&e.message==='offline' ? 'Pas de connexion internet — réessaie plus tard.' : 'Ça n\'a pas marché, réessaie dans un instant.'; }
+async function addAmi(){
+  const i=document.getElementById('amCode'); const code=(i?i.value:'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code){ amisMsg='Tape le code de ton ami.'; paintAmis(); return; }
+  try{
+    const res=await supaRpc('send_friend_request',{friend_code:code});
+    amisMsg = res==='sent' ? 'Demande envoyée ! Il apparaîtra ici dès qu\'il l\'aura acceptée.'
+      : res==='accepted' ? 'Vous êtes amis !' : res==='exists' ? 'Vous êtes déjà amis, ou une demande attend.'
+      : res==='self' ? 'C\'est ton propre code.' : 'Aucun compte avec ce code.';
+    if(res==='sent'||res==='accepted'){ if(i) i.value=''; }
+  }catch(e){ amisMsg=amisErr(e); }
+  paintAmis(); await refreshAmis(); render(); paintAmis();
+}
+async function answerAmi(id, ok){
+  try{ await supaRpc('respond_friend_request',{other:id, accept:!!ok}); amisMsg=ok?'Vous êtes amis !':''; }catch(e){ amisMsg=amisErr(e); }
+  await refreshAmis(); render(); paintAmis(true);
+}
+async function removeAmi(id, friend){
+  const f=((amis&&amis.list)||[]).find(x=>x.user_id===id);
+  if(friend && !(await uiConfirm(`Retirer ${f?f.pseudo:'cet ami'} de tes amis ?`,{title:'Retirer un ami', ok:'Retirer', danger:true}))){ paintAmis(true); return; }
+  try{ await supaRpc('remove_friend',{other:id}); amisMsg=''; }catch(e){ amisMsg=amisErr(e); }
+  await refreshAmis(); render(); paintAmis(true);
+}
+async function shareAmisCode(){
+  const c=(amisMe&&amisMe.code)||(amis&&amis.me&&amis.me.code); if(!c) return;
+  const text=`Ajoute-moi dans Mes révisions avec mon code ami : ${c}\nhttps://simonnivoix.github.io/revisions/`;
+  if(navigator.share){ try{ await navigator.share({text}); }catch(e){} return; }
+  try{ await navigator.clipboard.writeText(c);
+    const b=document.getElementById('amCopy');   // le bouton lui-même dit « Copié », puis revient (léger flou pour fondre les deux textes)
+    if(b){ b.classList.add('swap'); setTimeout(()=>{ b.textContent='Code copié'; b.classList.remove('swap'); },120);
+      setTimeout(()=>{ if(!b.isConnected) return; b.classList.add('swap'); setTimeout(()=>{ b.textContent='Copier mon code'; b.classList.remove('swap'); },120); },1700); }
+    return;
+  }catch(e){ amisMsg='Ton code : '+c; }
+  paintAmis();
+}
+async function editPseudo(){
+  const cur=(amisMe&&amisMe.pseudo)||'';
+  const v=await uiPrompt(cur,{title:'Ton pseudo', ok:'Valider', message:'C\'est le nom que tes amis verront.'});
+  const p=(v||'').trim().slice(0,20);
+  if(p && p!==cur){ try{ await ensureProfile(); await patchProfile({pseudo:p}); amisMe.pseudo=p; if(amis&&amis.me) amis.me.pseudo=p; amisMsg='Pseudo changé.'; }catch(e){ amisMsg=amisErr(e); } }
+  paintAmis(true);
+}
+// Rafraîchit au démarrage, au retour sur la page et toutes les 60 s quand elle est visible.
+setTimeout(refreshAmis, 1500);
+setInterval(()=>{ if(!document.hidden && Date.now()-amisLastAt>=60000) refreshAmis(); }, 15000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-amisLastAt>15000) refreshAmis(); });
+setInterval(()=>{ if(amisStale && page==='accueil' && !uiBusy() && !document.hidden){ amisStale=false; render(); } }, 3000);
 
 if(location.hostname!=='simonnivoix.github.io'){   // jamais sur le site en ligne
 
