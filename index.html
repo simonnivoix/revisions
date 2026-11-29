@@ -1404,6 +1404,9 @@
   body[data-arena=arcade].as6 :is(.grid .mcard,.prevrow,.statcard,#reglages .secblock,.agbox,.chap):nth-child(4n+2){--arc:#4DE1FF}
   body[data-arena=arcade].as6 :is(.grid .mcard,.prevrow,.statcard,#reglages .secblock,.agbox,.chap):nth-child(4n+3){--arc:#FFE14D}
   body[data-arena=arcade].as6 :is(.grid .mcard,.prevrow,.statcard,#reglages .secblock,.agbox,.chap):nth-child(4n+4){--arc:#3DFF8B}
+  /* ce qui appartient à une matière prend SA couleur (29/11, Eric : « Graphes est vert et là c'est jaune ») ; éclaircie pour rester un néon lisible */
+  body[data-arena=arcade].as6 :is(#home,#accueil,#temps) :is(.grid .mcard,.prevrow,.agbox,.agtxt:not(.aghd))[style*="--mc"],   /* :is(#…) : le cycle ci-dessus contient #reglages, donc une priorité d'identifiant */
+  body[data-arena=arcade].as6 #detail[style*="--mc"] .chap{--arc:color-mix(in srgb,var(--mc) 80%,#fff)}
   body[data-arena=arcade].as6 :is(.card,.chartbox,.panel,.streak){--arc:#4DE1FF}
   body[data-arena=arcade].as6 :is(.grid .mcard,.prevrow,.statcard,#reglages .secblock,.agbox,.chap,.card,.chartbox,.streak){
     border-color:var(--arc);box-shadow:6px 6px 0 #03050B,0 0 18px color-mix(in srgb,var(--arc) 40%,transparent)}
@@ -1779,6 +1782,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
   @media (hover:hover) and (pointer:fine){ .rmbtn:hover{background:var(--bg2)} }
   .roomhint{margin:-4px 0 10px}
   .invbtn{margin-top:10px}
+  .amseen{flex:none;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
   .amon{position:relative;flex:none;width:9px;height:9px;border-radius:50%;background:var(--vert);margin:0 2px}   /* hors du nom (qui coupe ce qui dépasse) : l'onde n'est jamais tranchée */
   .amon.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--vert);animation:amPulseDot 2s var(--ease-out) infinite}
   @keyframes amPulseDot{0%{transform:scale(1);opacity:.5}70%,100%{transform:scale(2.2);opacity:0}}   /* même pulsation qu'avant « en train de réviser » */
@@ -1890,7 +1894,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261128-160559';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261129-132504';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -5747,7 +5751,7 @@ function friendView(s){
     today: atDay===day ? (+s.today||0) : 0,
     week: at>=weekStartMs() ? (+s.week||0) : 0,
     live: !!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS,
-    online: at>0 && now-at<180000 && at-now<300000,   // a donné signe de vie il y a moins de 3 min (appli ouverte)
+    online: at>0 && now-at<180000 && at-now<300000, seen: at>0 && at-now<300000 ? at : 0,   // a donné signe de vie il y a moins de 3 min (appli ouverte)
     room: !!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS && typeof s.room==='string' && /^[0-9a-f-]{36}$/i.test(s.room) ? s.room : null, roomMode: s.roomMode==='libre'?'libre':'pomo'};
 }
 async function refreshAmis(){
@@ -5765,12 +5769,19 @@ async function refreshAmis(){
     else if(!amis && amisRetry<3 && !authExpired && !document.hidden){ amisRetry++; setTimeout(()=>{ amisLastAt=0; refreshAmis(); }, 8000); } }   // 1er essai raté (connexion qui se renouvelait…) : on réessaie vite, pas dans 1 min
   finally{ amisBusy=false; }
 }
+// « vu il y a … » d'un ami hors ligne (dernier signe de vie de son appli, envoyé toutes les minutes quand elle est ouverte).
+function seenAgo(t){
+  const now=Date.now(), m=Math.max(1,Math.floor((now-t)/60000)), d=Math.round((localDay(now)-localDay(t))/86400000);
+  if(d<=0) return m<60 ? `vu il y a ${m} min` : `vu il y a ${Math.floor(m/60)} h`;
+  if(d===1) return 'vu hier';
+  return d<7 ? `vu il y a ${d} j` : d<30 ? `vu il y a ${Math.floor(d/7)} sem.` : 'vu il y a longtemps';
+}
 function amisRow(f, big){
   const v=friendView(f.stats), A=v?ARENAS[v.arena]:null;
   const name=escapeH(f.pseudo||'Ami');
   return `<div class="amisrow${big?' big':''}">
     <span class="amav" style="background:${A?A.swatch:'var(--bg2)'}">${A?(ARENA_EMBLEMS[A.k]||''):ic('book',20)}</span>
-    <div class="amid"><b><span class="amnm">${name}</span>${v&&(v.online||v.live)?`<i class="amon${v.live?' live':''}" title="${v.live?'En train de réviser':'En ligne'}"></i>${v.live?'':'<span class="vh">, en ligne</span>'}`:''}${v&&v.live?'<span class="amlive">en train de réviser</span>':''}</b>
+    <div class="amid"><b><span class="amnm">${name}</span>${v&&(v.online||v.live)?`<i class="amon${v.live?' live':''}" title="${v.live?'En train de réviser':'En ligne'}"></i>${v.live?'':'<span class="vh">, en ligne</span>'}`:(v&&v.seen?`<span class="amseen">${seenAgo(v.seen)}</span>`:'')}${v&&v.live?'<span class="amlive">en train de réviser</span>':''}</b>
       <small>${v ? `${escapeH(A?A.nom:'Arène '+(v.arena+1))} · élément ${v.el} / ${v.N||'?'}` : 'Pas encore de progression'}</small>${big&&v?`<small class="amwk">Cette semaine : ${fmtDur(v.week).replace(/ /g,' ')}</small>`:''}</div>
     ${v&&v.room&&!(data.active&&data.active.room===v.room)?`<button class="amjoin" onclick="openJoin('${escapeH(f.user_id)}')" aria-label="Réviser avec ${name}">${ic('users',15)}<span>Rejoindre</span></button>`:''}
     <div class="amnums">${v?`<span title="Série">${ic('flame',14)}${v.streak} j</span><span title="Aujourd'hui">${ic('clock',14)}${fmtDur(v.today).replace(/ /g,' ')}</span>`:''}</div>
@@ -6334,7 +6345,8 @@ if(mqAmisOn()){
   let list=[
     {user_id:'lea', pseudo:'Léa', status:'accepted', direction:'friend', stats:leaStats()},
     {user_id:'tom', pseudo:'Tom', status:'accepted', direction:'friend', stats:{arena:0,el:5,N:6,streak:12,today:2700000,week:16200000,active:null,at:iso(T()-60000)}},
-    {user_id:'sarah', pseudo:'Sarah', status:'accepted', direction:'friend', stats:sarahStats()}];
+    {user_id:'sarah', pseudo:'Sarah', status:'accepted', direction:'friend', stats:sarahStats()},
+    {user_id:'hugo', pseudo:'Hugo', status:'accepted', direction:'friend', stats:{arena:0,el:2,N:6,streak:0,today:0,week:3600000,active:null,at:iso(T()-2*3600000-5*60000)}}];
   amisOn=function(){ return true; };
   roomMe=function(){ return 'moi'; };
   amisMe={uid:'moi', code:'E7RK4M', pseudo:'Eric'};
