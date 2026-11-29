@@ -1454,6 +1454,7 @@
   @keyframes amPulse{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.6);opacity:0}}
   .amnums{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:13px;font-weight:600;white-space:nowrap}
   .amnums span{display:inline-flex;align-items:center;gap:4px}
+  .amnums em{font-style:normal}
   .amid .amwk{margin-top:1px}
   .amadd .mdinput::placeholder{text-transform:none;letter-spacing:0}
   @media (max-width:520px){ .amisrow.big{gap:8px;padding:10px} .amisrow.big .amav{width:38px;height:38px} .amisrow.big .amav svg{width:30px} }
@@ -1892,7 +1893,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261129-153742';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261129-170948';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -5725,7 +5726,15 @@ function amisOn(){ return supaConfigured() && !!authSession && !amisOff; }
 function weekStartMs(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); }
 function weekWorkMs(){ const w=weekStartMs(); return (data.sessions||[]).reduce((s,x)=>{ const t=Date.parse(x.start); return x.end&&t>=w ? s+Math.max(0,Date.parse(x.end)-t) : s; },0); }
 function myStats(){ const i=arenaIdx(); return {arena:i, el:arenaVisStep(), N:arN(i), streak:streakDays(), today:todayWorkMs(), week:weekWorkMs(),
-  active: data.active ? (data.active.began||data.active.start) : null, room: data.active&&data.active.room&&data.active.roomKind!=='invite'?data.active.room:null, roomMode: data.active?data.active.mode:null}; }   // salle sur invitation : pas de « Rejoindre » pour les autres
+  active: data.active ? (data.active.began||data.active.start) : null, run: amisRun(), room: data.active&&data.active.room&&data.active.roomKind!=='invite'?data.active.room:null, roomMode: data.active?data.active.mode:null}; }   // salle sur invitation : pas de « Rejoindre » pour les autres
+// Travail en cours pas encore compté dans data.sessions (chrono simple : depuis le début ; Pomodoro : le bloc en cours, jusqu'à sa fin).
+// Les amis ajoutent eux-mêmes le temps qui passe → leur « aujourd'hui » monte en direct, même si mon appli dort (29/11 : ils voyaient « 0 min »).
+function amisRun(){ const a=data.active; if(!a || !a.start) return null;
+  if(a.mode==='pomo') return a.phase==='work' ? {from:a.start, to:new Date(blockEndMs(a)).toISOString()} : null;
+  return {from:a.start, to:null}; }
+// Temps de ce morceau en cours qui tombe dans [since, maintenant] (plafonné à la fin du bloc, ou 4 h).
+function runMs(run, since, now){ if(!run || typeof run!=='object') return 0; const f=Date.parse(run.from||'')||0; if(!f) return 0;
+  const t=Math.min(now, Date.parse(run.to||'')||f+MAX_SESSION_MS, f+MAX_SESSION_MS); return Math.max(0, t-Math.max(f, since)); }
 function amisNewCode(){ const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint8Array(6); crypto.getRandomValues(a); return [...a].map(x=>C[x%C.length]).join(''); }
 function amisJSONHeaders(extra){ return Object.assign({'Content-Type':'application/json'}, extra||{}, authHeaders()); }
 async function supaRpc(fn, args){
@@ -5779,11 +5788,12 @@ async function syncAmisStats(){
 function friendView(s){
   if(!s || typeof s!=='object') return null;
   const now=Date.now(), at=Date.parse(s.at||'')||0, day=localDay(now), atDay=localDay(at), act=Date.parse(s.active||'')||0;
+  const live=!!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS, run=live?s.run:null;
   return {arena:Math.max(0,+s.arena||0), el:Math.max(0,+s.el||0), N:Math.max(0,+s.N||0),
     streak: atDay>=addDays(day,-1) ? (+s.streak||0) : 0,
-    today: atDay===day ? (+s.today||0) : 0,
-    week: at>=weekStartMs() ? (+s.week||0) : 0,
-    live: !!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS,
+    today: (atDay===day ? (+s.today||0) : 0) + runMs(run, day, now),
+    week: (at>=weekStartMs() ? (+s.week||0) : 0) + runMs(run, weekStartMs(), now),
+    live,
     online: at>0 && now-at<180000 && at-now<300000, seen: at>0 && at-now<300000 ? at : 0,   // a donné signe de vie il y a moins de 3 min (appli ouverte)
     room: !!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS && typeof s.room==='string' && /^[0-9a-f-]{36}$/i.test(s.room) ? s.room : null, roomMode: s.roomMode==='libre'?'libre':'pomo'};
 }
@@ -5817,10 +5827,14 @@ function amisRow(f, big){
     <div class="amid"><b><span class="amnm">${name}</span>${v&&(v.online||v.live)?`<i class="amon${v.live?' live':''}" title="${v.live?'En train de réviser':'En ligne'}"></i>${v.live?'':'<span class="vh">, en ligne</span>'}`:(v&&v.seen?`<span class="amseen">${seenAgo(v.seen)}</span>`:'')}${v&&v.live?'<span class="amlive">en train de réviser</span>':''}</b>
       <small>${v ? `${escapeH(A?A.nom:'Arène '+(v.arena+1))} · élément ${v.el} / ${v.N||'?'}` : 'Pas encore de progression'}</small>${big&&v?`<small class="amwk">Cette semaine : ${fmtDur(v.week).replace(/ /g,' ')}</small>`:''}</div>
     ${v&&v.room&&!(data.active&&data.active.room===v.room)&&!(roomDead&&roomDead[v.room]===(f.stats.at||''))?`<button class="amjoin" onclick="openJoin('${escapeH(f.user_id)}')" aria-label="Réviser avec ${name}">${ic('users',15)}<span>Rejoindre</span></button>`:''}
-    <div class="amnums">${v?`<span title="Série">${ic('flame',14)}${v.streak} j</span><span title="Aujourd'hui">${ic('clock',14)}${fmtDur(v.today).replace(/ /g,' ')}</span>`:''}</div>
+    <div class="amnums">${v?`<span title="Série">${ic('flame',14)}${v.streak} j</span><span title="Aujourd'hui" data-amt="${escapeH(f.user_id)}">${ic('clock',14)}<em>${fmtDur(v.today).replace(/ /g,' ')}</em></span>`:''}</div>
     ${big?`<button class="iconbtn amrm" aria-label="Retirer ${name}" onclick="removeAmi('${escapeH(f.user_id)}',true)">${ic('x',16)}</button>`:''}
   </div>`;
 }
+// Toutes les 20 s : le temps du jour des amis qui révisent avance à l'écran, sans attendre leurs nouvelles.
+setInterval(()=>{ if(document.hidden || !amis) return; document.querySelectorAll('[data-amt] em').forEach(e=>{
+  const f=(amis.list||[]).find(x=>x.user_id===e.parentNode.dataset.amt), v=f&&friendView(f.stats); if(!v) return;
+  const t=fmtDur(v.today).replace(/ /g,' '); if(e.textContent!==t) e.textContent=t; }); }, 20000);
 // Carte « Mes amis » de l'Accueil (colonne de droite, sous « À travailler »).
 function amisCard(){
   if(!amisOn() || !amis) return '';
@@ -6045,12 +6059,17 @@ function roomHTML(){
   const O=roomOthers();
   if(!O.length) return `<div class="roomw" id="roomW"><p class="roomsolo">${ic('users',16)}<span>${a.roomKind==='invite'?'Tes amis sont partis, tu continues seul.':'Tes amis peuvent te rejoindre'}</span></p></div>`;
   const work=a.mode!=='pomo' || a.phase==='work';
-  const rows=O.map(m=>{ const mins=fmtDur(Math.floor((+m.work||0)/60000)*60000).replace(/ /g,' ');
+  const rows=O.map(m=>{ const mins=fmtDur(Math.floor(roomWorkNow(m,a)/60000)*60000).replace(/ /g,' ');
     const st = !work ? '<span class="rmst">en pause</span>' : '';
     return `<div class="rmrow" style="--mc:${_room_col(m.color)}"><i></i><span class="rmnm"><b>${escapeH(m.pseudo||'Un ami')}</b><small>${m.mat?escapeH(m.mat)+' · ':''}${mins} de travail</small></span>${st}</div>`; }).join('');
   return `<div class="roomw" id="roomW"><p class="roomlbl">Avec toi</p><div class="rmlist">${rows}</div>
     <div class="rmreact">${ROOM_KINDS.map(([k,l])=>`<button class="rmbtn" onclick="roomReact('${k}')" aria-label="Envoyer ${l}">${l}</button>`).join('')}</div></div>`;
 }
+// Temps de travail d'un ami dans la salle, en direct : son dernier chiffre + le temps passé depuis qu'il l'a envoyé
+// (Pomodoro : seulement jusqu'à la fin du bloc commun). Avant (29/11) : figé tant que son appli dormait, puis saut de 2 h d'un coup.
+function roomWorkNow(m, a){ const w=Math.max(0,+m.work||0), seen=Date.parse(m.seen||'')||0, now=Date.now(); if(!seen || !a) return w;
+  if(a.mode==='pomo'){ const B=a.rt||a.rbk; if(!B) return w; return w+Math.max(0, Math.min(now, roomBlockEnd(B))-Math.max(seen, Date.parse(B.start))); }
+  return w+Math.max(0, Math.min(now-seen, MAX_SESSION_MS)); }
 function _room_col(c){ return /^#[0-9A-Fa-f]{6}$/.test(c||'') ? c : 'var(--muted)'; }
 function paintRoom(){ const el=document.getElementById('roomW'); if(el) el.outerHTML=roomHTML(); }
 
