@@ -1771,10 +1771,8 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
   .rmlist{display:flex;flex-direction:column;gap:6px}
   .rmrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:8px 12px;transition:opacity 200ms ease}
   .rmrow>i{width:10px;height:10px;border-radius:50%;background:var(--mc)}
-  .rmrow.gone .rmnm{opacity:.65}
   .rmnm{min-width:0}.rmnm b{display:block;font-size:14px;overflow-wrap:anywhere}.rmnm small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
   .rmst{font-size:13px;font-weight:600;white-space:nowrap;color:var(--muted)}
-  .rmst.off{color:var(--rouge)}
   .rmreact{display:flex;gap:6px;margin-top:8px}
   .rmbtn{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;
     transition:transform 160ms var(--ease-out),background-color 160ms ease;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -1894,7 +1892,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261129-135618';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261129-153147';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -5389,7 +5387,7 @@ function closeModal(val){
   if(typeof queueStepReveal==='function') queueStepReveal();
 }
 // Confirmation → Promise<boolean>. danger = bouton rouge.
-function uiConfirm(message,{title='Confirmer',ok='Confirmer',danger=false}={}){
+function uiConfirm(message,{title='Confirmer',ok='Confirmer',danger=false,cancel=true}={}){
   return new Promise(res=>{ modalResolve=res;
     const m=document.getElementById('modal');
     m.innerHTML=`<div class="panel" role="dialog" aria-modal="true">
@@ -5397,7 +5395,7 @@ function uiConfirm(message,{title='Confirmer',ok='Confirmer',danger=false}={}){
         <button class="iconbtn" aria-label="Fermer" onclick="closeModal(false)">${ic('x')}</button></div>
       <p class="mdmsg">${escapeH(message)}</p>
       <div class="mdactions">
-        <button class="mdbtn" onclick="closeModal(false)">Annuler</button>
+        ${cancel?'<button class="mdbtn" onclick="closeModal(false)">Annuler</button>':''}
         <button class="mdbtn ${danger?'danger':'primary'}" onclick="closeModal(true)">${escapeH(ok)}</button>
       </div></div>`;
     m.classList.remove('hidden');
@@ -5811,7 +5809,7 @@ function amisRow(f, big){
     <span class="amav" style="background:${A?A.swatch:'var(--bg2)'}">${A?(ARENA_EMBLEMS[A.k]||''):ic('book',20)}</span>
     <div class="amid"><b><span class="amnm">${name}</span>${v&&(v.online||v.live)?`<i class="amon${v.live?' live':''}" title="${v.live?'En train de réviser':'En ligne'}"></i>${v.live?'':'<span class="vh">, en ligne</span>'}`:(v&&v.seen?`<span class="amseen">${seenAgo(v.seen)}</span>`:'')}${v&&v.live?'<span class="amlive">en train de réviser</span>':''}</b>
       <small>${v ? `${escapeH(A?A.nom:'Arène '+(v.arena+1))} · élément ${v.el} / ${v.N||'?'}` : 'Pas encore de progression'}</small>${big&&v?`<small class="amwk">Cette semaine : ${fmtDur(v.week).replace(/ /g,' ')}</small>`:''}</div>
-    ${v&&v.room&&!(data.active&&data.active.room===v.room)?`<button class="amjoin" onclick="openJoin('${escapeH(f.user_id)}')" aria-label="Réviser avec ${name}">${ic('users',15)}<span>Rejoindre</span></button>`:''}
+    ${v&&v.room&&!(data.active&&data.active.room===v.room)&&!(roomDead&&roomDead[v.room]===(f.stats.at||''))?`<button class="amjoin" onclick="openJoin('${escapeH(f.user_id)}')" aria-label="Réviser avec ${name}">${ic('users',15)}<span>Rejoindre</span></button>`:''}
     <div class="amnums">${v?`<span title="Série">${ic('flame',14)}${v.streak} j</span><span title="Aujourd'hui">${ic('clock',14)}${fmtDur(v.today).replace(/ /g,' ')}</span>`:''}</div>
     ${big?`<button class="iconbtn amrm" aria-label="Retirer ${name}" onclick="removeAmi('${escapeH(f.user_id)}',true)">${ic('x',16)}</button>`:''}
   </div>`;
@@ -5932,8 +5930,8 @@ function breakEndMs(a){ return a.room && a.rbk ? roomBlockEnd(a.rbk)+POMO_BREAK_
 // Les autres membres (sans moi), et ceux qui sont vraiment là (appli ouverte, nouvelles depuis moins de 45 s).
 function roomMe(){ return authSession?authSession.user.id:null; }
 function roomOthers(){ const me=roomMe(); return ((roomState&&roomState.members)||[]).filter(m=>m.id!==me); }
-function roomGone(m){ return m.away || Date.now()-(Date.parse(m.seen)||0)>45000; }
-function roomPresent(){ return roomOthers().filter(m=>!roomGone(m)); }
+// Plus de « a décroché » (29/11, Eric : changer d'onglet pour lire un PDF, ce n'est pas décrocher). Présent = dans la salle (la base ne renvoie que les membres vus il y a < 10 min).
+function roomPresent(){ return roomOthers(); }
 
 // Avance une session de salle (appelée par advanceSession). Renvoie true si l'état a changé.
 function advanceRoom(a){
@@ -5987,7 +5985,7 @@ async function roomOpen(){
 }
 // Toutes les 5 s : je donne de mes nouvelles, je lis la salle (chrono, qui est là, encouragements).
 async function roomTick(){
-  const a=data.active; if(!a || !a.room || !ownSession || otherDevice(a) || roomBusy || document.hidden || !roomOn()) return;
+  const a=data.active; if(!a || !a.room || !ownSession || otherDevice(a) || roomBusy || !roomOn()) return;   // aussi onglet en arrière-plan (PDF à côté…) : la salle sait que tu es là, tes amis peuvent te rejoindre
   roomBusy=true; const id=a.room, t=roomPendingTimer;
   try{
     const pomo=a.mode==='pomo', now=Date.now();
@@ -6007,16 +6005,12 @@ async function roomTick(){
 }
 // Plus membre de la salle (appli restée fermée longtemps…) : on continue seul.
 function roomLost(a){ delete a.room; delete a.rt; if(a.phase!=='work') delete a.rbk; roomReset(); save(); refreshFocus(); roomBubble('La session à plusieurs est terminée, tu continues seul.'); }
-// Nouvel état de la salle : arrivées, départs, décrochages, encouragements → petites bulles.
+// Nouvel état de la salle : arrivées, départs, encouragements → petites bulles.
 function roomApply(res){
   const me=roomMe(), first=!roomState, prev=roomPrev||{}, next={};
   roomState={members:Array.isArray(res.members)?res.members:[], host:res.host};
-  const work=data.active&&(data.active.mode!=='pomo'||data.active.phase==='work');
-  roomOthers().forEach(m=>{ const gone=roomGone(m), nm=m.pseudo||'Un ami'; next[m.id]={gone};
-    if(first) return;
-    if(!prev[m.id]) roomBubble(`${nm} a rejoint la session`);
-    else if(gone && !prev[m.id].gone && work) roomBubble(`${nm} a décroché`, 'warn');
-    else if(!gone && prev[m.id].gone) roomBubble(`${nm} est revenu`); });
+  roomOthers().forEach(m=>{ const nm=m.pseudo||'Un ami'; next[m.id]={};
+    if(!first && !prev[m.id]) roomBubble(`${nm} a rejoint la session`); });
   if(!first) Object.keys(prev).forEach(id=>{ if(id!=='_names' && !next[id]){ const was=((roomPrev&&roomPrev._names)||{})[id]; roomBubble(`${was||'Un ami'} est parti`); } });
   next._names=Object.fromEntries(roomOthers().map(m=>[m.id, m.pseudo||'Un ami'])); roomPrev=next;
   const R=Array.isArray(res.reactions)?res.reactions:[];
@@ -6044,9 +6038,9 @@ function roomHTML(){
   const O=roomOthers();
   if(!O.length) return `<div class="roomw" id="roomW"><p class="roomsolo">${ic('users',16)}<span>${a.roomKind==='invite'?'Tes amis sont partis, tu continues seul.':'Tes amis peuvent te rejoindre'}</span></p></div>`;
   const work=a.mode!=='pomo' || a.phase==='work';
-  const rows=O.map(m=>{ const gone=roomGone(m), mins=fmtDur(Math.floor((+m.work||0)/60000)*60000).replace(/ /g,' ');
-    const st = gone&&work ? '<span class="rmst off">a décroché</span>' : !work ? '<span class="rmst">en pause</span>' : '';
-    return `<div class="rmrow${gone?' gone':''}" style="--mc:${_room_col(m.color)}"><i></i><span class="rmnm"><b>${escapeH(m.pseudo||'Un ami')}</b><small>${m.mat?escapeH(m.mat)+' · ':''}${mins} de travail</small></span>${st}</div>`; }).join('');
+  const rows=O.map(m=>{ const mins=fmtDur(Math.floor((+m.work||0)/60000)*60000).replace(/ /g,' ');
+    const st = !work ? '<span class="rmst">en pause</span>' : '';
+    return `<div class="rmrow" style="--mc:${_room_col(m.color)}"><i></i><span class="rmnm"><b>${escapeH(m.pseudo||'Un ami')}</b><small>${m.mat?escapeH(m.mat)+' · ':''}${mins} de travail</small></span>${st}</div>`; }).join('');
   return `<div class="roomw" id="roomW"><p class="roomlbl">Avec toi</p><div class="rmlist">${rows}</div>
     <div class="rmreact">${ROOM_KINDS.map(([k,l])=>`<button class="rmbtn" onclick="roomReact('${k}')" aria-label="Envoyer ${l}">${l}</button>`).join('')}</div></div>`;
 }
@@ -6071,7 +6065,7 @@ function roomEnter(rid, t, o){
   save(); flushSync(); render(); roomTick(); return true;
 }
 function roomErr(e){ return e&&e.message==='offline' ? 'Pas de connexion internet — réessaie plus tard.' : 'Ça n\'a pas marché, réessaie dans un instant.'; }
-function roomSay(msg){ setTimeout(()=>uiConfirm(msg,{title:'Réviser ensemble', ok:'OK'}),0); }
+function roomSay(msg){ setTimeout(()=>uiConfirm(msg,{title:'Réviser ensemble', ok:'OK', cancel:false}),0); }   // simple info : pas de « Annuler »
 function roomCanStart(){
   if(data.active){ roomSay('Termine d\'abord ta session en cours.'); return false; }
   if(!data.matieres.length){ roomSay('Ajoute d\'abord une matière dans l\'onglet Matières.'); return false; }
@@ -6079,12 +6073,12 @@ function roomCanStart(){
 }
 
 // Rejoindre (salle ouverte d'un ami) ou accepter une invitation : 1) ta matière, 2) « Qu'est-ce que tu vas faire ? », 3) on entre.
-var roomJoinCtx=null, roomJoinGoal=null;   // {next:'join'|'accept', room, title, sub, cfg?, host?}
+var roomJoinCtx=null, roomJoinGoal=null, roomDead={};   // roomDead[salle] = dernier signe de vie de l'ami quand « Rejoindre » a échoué (bouton caché jusqu'à ses prochaines nouvelles) ; roomJoinCtx = {next:'join'|'accept', room, fid?, title, sub, cfg?, host?}
 function openJoin(fid){
   const f=((amis&&amis.list)||[]).find(x=>x.user_id===fid), v=f&&friendView(f.stats);
   if(!f || !v || !v.room || !roomCanStart()) return;
   const libre=v.roomMode==='libre'; roomJoinGoal=null;
-  roomJoinCtx={next:'join', room:v.room, who:f.pseudo||'ton ami', libre, title:`Réviser avec ${f.pseudo||'ton ami'}`,
+  roomJoinCtx={next:'join', room:v.room, fid, who:f.pseudo||'ton ami', libre, title:`Réviser avec ${f.pseudo||'ton ami'}`,
     sub: libre ? 'Vous révisez ensemble en chrono simple : chacun son chrono et son objectif. Tu vois ses encouragements, il voit les tiens.'
       : 'Vous aurez le même chrono Pomodoro : le travail et les pauses en même temps. Tu arrives en cours de route.'};
   paintJoin('');
@@ -6115,7 +6109,13 @@ async function roomJoinGo(){
   try{ res=await roomRpc('room_join',{room:c.room, mat:mat.nom, color:mat.color}); t=roomTimerOk(res&&res.timer); }
   catch(e){ roomSay(roomErr(e)); return; }
   const cfg=(res&&res.cfg&&typeof res.cfg==='object')?res.cfg:(c.cfg||{});
-  if(!t){ roomSay(c.next==='accept'?'Cette invitation n\'est plus valable.':'Sa session vient de se terminer.'); refreshAmis(); return; }
+  if(!t){
+    if(c.next==='accept'){ roomSay('Cette invitation n\'est plus valable.'); refreshAmis(); return; }
+    // Refusé par la base : plus personne dans sa salle depuis un moment (appli fermée, téléphone verrouillé…) ou salle finie.
+    const f=((amis&&amis.list)||[]).find(x=>x.user_id===c.fid), v=f&&friendView(f.stats);
+    roomDead[c.room]=(f&&f.stats&&f.stats.at)||''; roomJoinCtx=null; armed=null; sessPlan=[]; planDraft='';
+    roomSay(v&&v.live&&!v.online ? `${c.who} n'a pas l'appli ouverte en ce moment (téléphone verrouillé ?). Tu pourras le rejoindre quand il la rouvrira.` : `La session de ${c.who} est terminée.`);
+    render(); refreshAmis(); return; }
   if(c.next==='accept' && (t.n===0 || (res&&res.status==='lobby'))){ lobbyOpen({room:c.room, host:false, hostName:c.who, cfg, mat:armed, plan:sessPlan.slice()}); armed=null; sessPlan=[]; planDraft=''; roomJoinCtx=null; return; }
   roomEnter(c.room, t, c.next==='accept'?{kind:'invite', cfg}:{cfg, goal:roomJoinGoal}); roomJoinCtx=null;
 }
@@ -6249,14 +6249,7 @@ function roomFinish(a, recorded){
   roomReset(); return bonus;
 }
 setInterval(roomTick, ROOM_POLL_MS);
-// Je quitte l'appli pendant la session : mes amis le voient tout de suite (« a décroché »). Au retour : nouvelles immédiates.
-function roomAway(){
-  const a=data.active; if(!a || !a.room || !ownSession || otherDevice(a) || !authSession || roomOff) return;
-  try{ fetch(SUPA_REST+'/rest/v1/rpc/room_sync', {method:'POST', keepalive:true, headers:amisJSONHeaders(),
-    body:JSON.stringify({room:a.room, away:true, work_ms:Math.round(a.workDone||0), timer:null})}).catch(()=>{}); }catch(e){}
-}
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden) roomAway(); else setTimeout(roomTick,300); });
-addEventListener('pagehide', roomAway);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(roomTick,300); });   // retour sur l'appli : nouvelles immédiates
 setTimeout(roomTick, 1500);   // session de salle reprise au démarrage
 
 if(location.hostname!=='simonnivoix.github.io'){   // jamais sur le site en ligne
@@ -6341,7 +6334,7 @@ function simSession(m){
 }
 
 // --- Amis de démo (28/11, Eric : « pourquoi tu ne peux pas mettre en local ? ») : faux amis + fausse salle, aucun appel réseau ---
-// Léa révise en Pomodoro (« Rejoindre ») ; dans la session, Tom arrive, encouragements, Tom décroche puis revient ;
+// Léa révise en Pomodoro (« Rejoindre ») ; dans la session, Tom arrive, encouragements ;
 // si tu lances un Pomodoro, Léa te rejoint. « Tester : +5 / +25 min » fait aussi avancer le chrono commun.
 const MQ_AMIS_KEY='suivi-revisions-bac-outils-amis';
 function mqAmisOn(){ try{ return localStorage.getItem(MQ_AMIS_KEY)==='1'; }catch(e){ return false; } }
@@ -6396,8 +6389,6 @@ if(mqAmisOn()){
     if(mine){ later(6000,()=>bot(rid,'lea')); later(14000,()=>react(rid,'lea','muscle')); }
     later(mine?24000:10000,()=>bot(rid,'tom'));
     later(mine?30000:18000,()=>react(rid,'lea','fire'));
-    later(mine?45000:32000,()=>{ const m=rooms[rid]&&rooms[rid].members.tom; if(m) m.away=true; });
-    later(mine?65000:52000,()=>{ const m=rooms[rid]&&rooms[rid].members.tom; if(m){ m.away=false; m.seen=iso(T()); } });
     later(mine?70000:57000,()=>react(rid,'tom','go'));
   };
   const roomRpc0=async(fn,a)=>{ await wait(150);
