@@ -1894,7 +1894,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261129-132504';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261129-135618';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -2419,7 +2419,7 @@ let arFx=null, arBus=null;
 function arAudio(){
   try{
     if(!arFx||arFx.state==='closed'){ arFx=new (window.AudioContext||window.webkitAudioContext)(); arBus=null; }
-    if(arFx.state==='suspended') arFx.resume();
+    if(arFx.state==='suspended') arFx.resume().catch(()=>{});
     if(!arBus){ const c=arFx, m=c.createGain(), wet=c.createGain(), cv=c.createConvolver(), len=Math.floor(c.sampleRate*2.8), ir=c.createBuffer(2,len,c.sampleRate);
       for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let k=0;k<len;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/len,3); }
       cv.buffer=ir; m.gain.value=.9; wet.gain.value=.38; m.connect(c.destination); m.connect(cv); cv.connect(wet); wet.connect(c.destination); arBus=m; }
@@ -4413,8 +4413,8 @@ function openBreathe(mins){
 function finishBreathe(){
   // Session enchaînée : endBreathe() partira d'un setTimeout (pas d'un clic) → un contexte créé là resterait muet.
   // On donne donc à la session le contexte débloqué à l'ouverture de la méditation, au lieu de le fermer.
-  if(brArmed && brCtx && brCtx.state!=='closed'){ closeSessBell(); sessCtx=brCtx; brCtx=null; try{ chime(sessCtx); }catch(e){} }
-  else playBell();
+  if(brArmed && brCtx && brCtx.state!=='closed'){ closeSessBell(); sessCtx=brCtx; brCtx=null; }
+  playBell();
   const el=document.getElementById('breathe'); if(el) el.innerHTML=breatheDoneHTML();
   brDoneTick=setTimeout(()=>{ brDoneTick=null; endBreathe(true); },1600);
 }
@@ -4436,21 +4436,16 @@ function primeBell(){
   try{
     const Ctx = window.AudioContext||window.webkitAudioContext; if(!Ctx) return;
     brCtx=new Ctx();
-    if(brCtx.state==='suspended') brCtx.resume();
+    if(brCtx.state==='suspended') brCtx.resume().catch(()=>{});
   }catch(e){}
 }
 // Petit carillon synthétisé (Web Audio, aucun fichier) — joué quand le chrono de méditation se termine.
 function playBell(){
-  try{
-    const Ctx = window.AudioContext||window.webkitAudioContext; if(!Ctx) return;
-    const ctx=(brCtx && brCtx.state!=='closed') ? brCtx : new Ctx();
-    brCtx=null;   // la cloche prend possession du contexte ; endBreathe() ne doit plus le fermer, on s'en charge ici
-    chime(ctx);
-    setTimeout(()=>ctx.close(),2200);
-  }catch(e){}
+  if(brCtx){ const c=brCtx; brCtx=null; setTimeout(()=>{ try{ c.close(); }catch(e){} },2500); }   // endBreathe() ne doit plus le fermer
+  ring();
 }
 function chime(ctx){
-  if(ctx.state==='suspended') ctx.resume();
+  if(ctx.state!=='running'){ try{ ctx.resume().then(()=>{ if(ctx.state==='running') chime(ctx); }).catch(()=>{}); }catch(e){} return; }   // avant : notes posées sur une horloge en pause = rien
   const now=ctx.currentTime;
   [[880,0.5,1.8],[880*2.76,0.18,1.1],[880*4.1,0.09,0.7]].forEach(([freq,gain,dec])=>{
     const osc=ctx.createOscillator(); osc.type='sine'; osc.frequency.value=freq;
@@ -4466,10 +4461,43 @@ function primeSessBell(){
   try{
     const Ctx = window.AudioContext||window.webkitAudioContext; if(!Ctx) return;
     if(!sessCtx || sessCtx.state==='closed') sessCtx=new Ctx();
-    if(sessCtx.state==='suspended') sessCtx.resume();
+    if(sessCtx.state==='suspended') sessCtx.resume().catch(()=>{});
   }catch(e){}
 }
-function sessBell(){ try{ primeSessBell(); if(sessCtx) chime(sessCtx); }catch(e){} }
+function sessBell(){ ring(); }
+// ---- La cloche (29/11, Eric : « j'entends pas du tout le son, une fois sur 100 ») ----
+// AVANT : Web Audio seul. Safari met le contexte audio en veille (onglet en arrière-plan, Mac en veille, rechargement)
+// et refuse de le réveiller sans clic au même moment → la cloche de fin de bloc partait dans le vide, sans erreur.
+// MAINTENANT : le même carillon est rendu une fois en fichier WAV (aucun réseau) et joué par un lecteur <audio>,
+// débloqué au 1er clic/toucher n'importe où dans l'appli ; un lecteur débloqué peut rejouer plus tard sans clic.
+// Web Audio reste en secours si le lecteur refuse.
+var bellEl=null, bellOk=false, bellPlays=0;
+function bellWavURL(){
+  const sr=22050, dur=2.2, n=Math.round(sr*dur), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  const str=(o,t)=>{ for(let i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i)); };
+  str(0,'RIFF'); v.setUint32(4,36+n*2,true); str(8,'WAVE'); str(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,n*2,true);
+  const parts=[[880,0.5,1.8],[880*2.76,0.18,1.1],[880*4.1,0.09,0.7]];   // mêmes notes que chime()
+  for(let i=0;i<n;i++){ const t=i/sr; let x=0;
+    for(const [f,g,d] of parts) if(t<d) x+=g*Math.pow(0.001/g,t/d)*Math.sin(2*Math.PI*f*t);
+    const a=Math.min(1,t/0.004);   // attaque de 4 ms : pas de clic au début
+    v.setInt16(44+i*2, Math.max(-1,Math.min(1,x*a*0.9))*32767, true); }
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function bellInit(){ if(!bellEl){ try{ bellEl=new Audio(bellWavURL()); bellEl.preload='auto'; }catch(e){ bellEl=null; } } return bellEl; }
+// Déblocage pendant un geste : play() puis pause() tout de suite (rien ne s'entend) ; ensuite le lecteur a le droit de jouer seul.
+function bellUnlock(){
+  if(bellOk) return; const a=bellInit(); if(!a) return;
+  try{ const p=a.play(); a.pause(); a.currentTime=0; if(p && p.then) p.then(()=>{ bellOk=true; }, ()=>{}); else bellOk=true; }catch(e){}
+  primeSessBell();   // secours Web Audio débloqué au même moment
+}
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev, bellUnlock, {capture:true, passive:true}));
+function ring(){
+  const a=bellInit(); bellPlays++;
+  if(a){ try{ a.pause(); a.currentTime=0; const p=a.play(); if(p && p.catch) p.catch(()=>webBell()); return; }catch(e){} }
+  webBell();
+}
+function webBell(){ try{ primeSessBell(); if(sessCtx) chime(sessCtx); }catch(e){} }
 function closeSessBell(){ if(sessCtx){ try{ sessCtx.close(); }catch(e){} sessCtx=null; } }
 
 // ---- Cycle de vie d'une session (mesurée par horodatage début/fin) ----
