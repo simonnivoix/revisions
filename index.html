@@ -1892,7 +1892,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261129-153147';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261129-153742';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -3204,7 +3204,7 @@ async function reconcileOnLogin(){
 // l'ouverture de la page — une session lancée sur le tel n'apparaissait jamais sur l'ordi resté ouvert.
 // On relit donc le cloud au retour sur la page et toutes les 20 s tant qu'elle est visible, en silence
 // (le garde-fou « données plus riches » reste réservé à reconcileOnLogin(), au démarrage).
-const PULL_EVERY_MS = 20000;
+const PULL_EVERY_MS = 10000;   // 29/11 : 20 → 10 s (Eric : « être à jour rapidement »)
 let pulling = false, pushing = 0, lastTypeAt = 0;
 document.addEventListener('input', ()=>{ lastTypeAt=Date.now(); }, true);
 // Texte stable d'un objet (clés triées) : la base renvoie les clés dans un autre ordre que le nôtre.
@@ -3243,7 +3243,7 @@ async function pullIfNewer(){
 }
 // Dates comparées en vrai temps : Supabase renvoie « …+00:00 », nous « …Z » — comparer les textes peut se tromper.
 function newerThan(a,b){ return Date.parse(a) > Date.parse(b); }
-// Toutes les 20 s, et toutes les 5 s quand on regarde ici une session lancée sur un autre appareil (on attend qu'elle s'arrête).
+// Toutes les 10 s, et toutes les 5 s quand on regarde ici une session lancée sur un autre appareil (on attend qu'elle s'arrête).
 let lastPullAt=0;
 setInterval(()=>{ const every = data.active && !ownSession ? 5000 : PULL_EVERY_MS;
   if(Date.now()-lastPullAt >= every){ lastPullAt=Date.now(); pullIfNewer(); } }, 5000);
@@ -5521,25 +5521,32 @@ catch(e){
 { const ag=document.getElementById('authgate'); if(!ag || ag.classList.contains('hidden')){ maybeNotifyReeval(); if(!restoreDebrief()) maybeShowReevalPopup(); } }
 
 // --- Mise à jour automatique ---
-// À l'ouverture, si EN LIGNE, on vérifie discrètement une version plus récente et on la
-// charge (en contournant le cache). Hors-ligne / file:// → no-op : l'app reste utilisable.
-(function checkUpdate(){
+// À l'ouverture, puis toutes les 2 min et à chaque retour sur l'onglet (29/11, Eric : « on doit rafraîchir à chaque fois pour voir les nouveaux trucs »),
+// si EN LIGNE, on regarde s'il y a une version plus récente et on la charge tout seul — mais jamais sous les doigts :
+// pas pendant une saisie / une fenêtre ouverte (uiBusy), ni l'écran de connexion, ni une session de travail ou une salle d'attente
+// (le rechargement couperait la cloche, qu'il faut réautoriser d'un clic) → on attend la fin et on recharge à ce moment-là.
+// Hors-ligne / file:// → rien : l'app reste utilisable.
+var updReady=null, updBusy=false;
+function updSafe(){ const ag=document.getElementById('authgate'); return !(ag && !ag.classList.contains('hidden')) && !data.active && !lobby && !uiBusy() && !focusShown; }
+function updApply(){ if(!updReady || !updSafe()) return; const v=updReady; updReady=null;
+  try{ sessionStorage.setItem('vseen', v); }catch(e){}   // garde-fou anti-boucle (si le cache renvoyait encore l'ancienne)
+  location.replace(location.pathname+'?v='+encodeURIComponent(v)); }
+function checkUpdate(){
   try{
-    if(location.protocol==='file:') return;
+    if(location.protocol==='file:' || updBusy) return;
+    if(updReady){ updApply(); return; }
+    updBusy=true;
     fetch('index.html?_='+Date.now(), {cache:'no-store'})
       .then(r=>r.ok?r.text():null)
-      .then(t=>{
-        if(!t) return;
-        const m=t.match(/const VERSION = '([^']+)'/);
-        if(m && m[1] && m[1]!==VERSION && sessionStorage.getItem('vseen')!==m[1]){
-          const ag=document.getElementById('authgate'); if(ag && !ag.classList.contains('hidden')) return;   // pas d'interruption pendant une saisie
-          if(data.active) return;   // pas d'interruption pendant une session de travail en cours — on retentera au prochain chargement
-          sessionStorage.setItem('vseen', m[1]);   // garde-fou anti-boucle
-          location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
-        }
-      }).catch(()=>{});
-  }catch(e){}
-})();
+      .then(t=>{ const m=t&&t.match(/const VERSION = '([^']+)'/);
+        if(m && m[1] && m[1]!==VERSION && sessionStorage.getItem('vseen')!==m[1]){ updReady=m[1]; updApply(); } })
+      .catch(()=>{}).finally(()=>{ updBusy=false; });
+  }catch(e){ updBusy=false; }
+}
+checkUpdate();
+setInterval(()=>{ if(!document.hidden) checkUpdate(); }, 120000);
+setInterval(()=>{ if(updReady && !document.hidden) updApply(); }, 3000);   // version trouvée pendant une session : on recharge dès qu'elle est finie
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkUpdate(); });
 // Curseur de maîtrise au doigt : un toucher loin du rond (à côté, ou juste sous la barre) ne fait plus sauter la valeur.
 // Il faut poser le doigt sur le rond (ou tout près) pour le faire glisser — testé : un toucher 10 px sous la barre passait un chapitre de 0 à 90 %.
 document.addEventListener('touchstart',e=>{
@@ -5895,11 +5902,11 @@ async function editPseudo(){
   if(p && p!==cur){ try{ await ensureProfile(); await patchProfile({pseudo:p}); amisMe.pseudo=p; if(amis&&amis.me) amis.me.pseudo=p; amisMsg='Pseudo changé.'; }catch(e){ amisMsg=amisErr(e); } }
   setTimeout(()=>paintAmis(true),0);
 }
-// Rafraîchit au démarrage, au retour sur la page et toutes les 60 s quand elle est visible.
+// Rafraîchit au démarrage, au retour sur la page et toutes les 20 s quand elle est visible.
 setTimeout(refreshAmis, 1500);
 setInterval(()=>{ if(!document.hidden) syncAmisStats(); }, 60000);   // « en ligne » : signe de vie toutes les minutes, appli ouverte
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncAmisStats(); });
-setInterval(()=>{ if(!document.hidden && Date.now()-amisLastAt>=60000) refreshAmis(); }, 15000);
+setInterval(()=>{ if(!document.hidden && Date.now()-amisLastAt>=20000) refreshAmis(); }, 5000);   // 29/11 : amis relus toutes les 20 s (avant 60)
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now()-amisLastAt>15000) refreshAmis(); });
 setInterval(()=>{ if(amisStale && page==='accueil' && !uiBusy() && !document.hidden){ amisStale=false; render(); } }, 3000);
 
