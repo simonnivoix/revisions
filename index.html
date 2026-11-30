@@ -1956,7 +1956,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261130-195253';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261130-195853';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -2082,7 +2082,7 @@ function buildThemeOpts(active){
 // Chaque arène est un univers (look complet de l'appli) qui se remplit en 10 étapes avec tes heures de travail
 // (toutes les sessions comptent). Arène remplie → portail vers la suivante. data.arena = arène où l'on est entré.
 const ARENAS=[
- {k:'brutal', nom:'Arène 1', d:8, desc:'Contours et couleurs vives.', wc:'#FFD43B', hl:'#FF4FA3', fx:['#FFD43B','#FF90E8','#7FB8FF','#7CF5A5','#000000'], swatch:'linear-gradient(135deg,#FFD43B 50%,#FF90E8 50%)',
+ {k:'brutal', nom:'Arène 1', d:5.5, desc:'Contours et couleurs vives.', wc:'#FFD43B', hl:'#FF4FA3', fx:['#FFD43B','#FF90E8','#7FB8FF','#7CF5A5','#000000'], swatch:'linear-gradient(135deg,#FFD43B 50%,#FF90E8 50%)',
   // Élément 0 : appli grise et vide. Chaque élément ajoute un gros morceau du style néo-brutal ; au 10ᵉ, il est complet.
   look:{vars:{'--bg':'#CFCFCF','--bg2':'#C2C2C2','--card':'#DCDCDC','--ink':'#2E2E2E','--muted':'#454545','--line':'#C4C4C4',
     '--primary':'#4A4A4A','--shadow':'none','--ring':'rgba(0,0,0,.12)','--rouge':'#E11D48','--orange':'#F97316','--jaune':'#EAB308','--vert':'#1E7A52','--vertc':'#52A97A'}},
@@ -2091,15 +2091,15 @@ const ARENAS=[
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : le papier, les contours, les ombres… jusqu\'au relief complet.',
   // 25/11 (Eric : « trop d'éléments, on voit pas la diff ») : 10 niveaux visuels regroupés en 6 éléments (grp = dernier niveau de chaque élément).
   // at = heures (depuis le début de l'arène) où chaque élément arrive — heures pile (27/11, Eric : « pas 1 h 47, c'est moche »).
-  grp:[2,4,6,8,9,10], at:[1,2,3,4,6,8], steps:['Le papier et les contours','Les ombres et le gras','Le jaune et les couleurs','Le gros bouton et le surligneur','Les barres','Le relief']},
- {k:'widgets', nom:'Arène 2', d:10, desc:'Verre dépoli et dégradés.', wc:'#A78BFA', fx:['#FF7A59','#6A5CFF','#00B3A4','#FFD76A','#FFFFFF'], swatch:'linear-gradient(135deg,#FF7A59,#6A5CFF,#00B3A4)',
+  grp:[2,4,6,8,9,10], at:[.25,.5,1,2,3.5,5.5], steps:['Le papier et les contours','Les ombres et le gras','Le jaune et les couleurs','Le gros bouton et le surligneur','Les barres','Le relief']},
+ {k:'widgets', nom:'Arène 2', d:8, desc:'Verre dépoli et dégradés.', wc:'#A78BFA', fx:['#FF7A59','#6A5CFF','#00B3A4','#FFD76A','#FFFFFF'], swatch:'linear-gradient(135deg,#FF7A59,#6A5CFF,#00B3A4)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#A1A1A6','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
   lv:{1:{'--bg':'#2A1F4A','--bg2':'#43386B','--card':'#382D5E','--ink':'#FFFFFF','--muted':'rgba(255,255,255,.74)','--line':'#4E4378','--primary':'#6A5CFF'},
       3:{'--bg2':'rgba(255,255,255,.16)','--card':'rgba(255,255,255,.14)','--line':'rgba(255,255,255,.22)','--shadow':'0 10px 30px rgba(0,0,0,.16)'},
       4:{'--primary':'#FFD76A','--ring':'rgba(255,215,106,.28)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau arrive : la nuit, les couleurs, le verre… jusqu\'à l\'aurore.',
-  grp:[3,5,6,7,8,9,10], at:[1,2,3,4,6,8,10], steps:['La nuit et le verre','Les gros chiffres et le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
+  grp:[3,5,6,7,8,9,10], at:[.25,.5,1,2,3.5,5.5,8], steps:['La nuit et le verre','Les gros chiffres et le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
  {k:'arcade', nom:'Arène 3', d:12, desc:'Néons et pixels.', wc:'#FF4FD8', fx:['#3DFF8B','#FFE14D','#FF4FD8','#4DE1FF','#FFFFFF'], swatch:'linear-gradient(135deg,#0B0F1A 50%,#FF4FD8 50%)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#B0B0B5','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
@@ -2110,16 +2110,16 @@ const ARENAS=[
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : la nuit, le terminal, les pixels, le néon… jusqu\'à la borne complète.',
   // Niveau 10 coupé en deux (25/11) : 10 = la barre qui balaye l'écran, 11 = les points qui clignotent + la borne complète.
   lvMax:11,
-  grp:[3,5,6,7,9,10,11], at:[1,2,4,6,8,10,12], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']},
+  grp:[3,5,6,7,9,10,11], at:[.25,.5,1.5,3,5,8,12], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']},
  // Arène 4 « Hologramme » (29/11, maquette maquettes/arene4-holo/d-melange.html validée par Eric) : 7 éléments = 7 niveaux visuels.
- {k:'holo', nom:'Arène 4', d:15, desc:'Lumière et profondeur.', wc:'#36E7FF', hl:'#FF4FD8', fx:['#36E7FF','#8B5CFF','#FF4FD8','#9BF2FF','#FFFFFF'], swatch:'linear-gradient(135deg,#050A18 50%,#36E7FF 50%)',
+ {k:'holo', nom:'Arène 4', d:16, desc:'Lumière et profondeur.', wc:'#36E7FF', hl:'#FF4FD8', fx:['#36E7FF','#8B5CFF','#FF4FD8','#9BF2FF','#FFFFFF'], swatch:'linear-gradient(135deg,#050A18 50%,#36E7FF 50%)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#B0B0B5','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FB4F6E','--orange':'#FB923C','--jaune':'#FACC15','--vert':'#3FA877','--vertc':'#7CC49C','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
   lv:{1:{'--bg':'#050A18','--bg2':'#12203D','--card':'#0B1630','--ink':'#DDF6FF','--muted':'#8FA8C8','--line':'#1D2E52','--primary':'#3A6FB5'},
       2:{'--primary':'#36E7FF','--onp':'#03121C','--line':'#1E3A5E','--ring':'rgba(54,231,255,.25)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau de l\'hologramme arrive : la nuit, la lueur, les panneaux, la table… jusqu\'au globe et à ses satellites.',
   lvMax:7,   // « Le scintillement » (lignes d'écran, bande qui descend, titres dédoublés) retiré le 29/11 (Eric)
-  grp:[1,2,3,4,5,6,7], at:[1,2,4,6,9,12,15], steps:['La nuit','La lueur','Les panneaux en fil','La table','Le globe','Les satellites','La projection']}
+  grp:[1,2,3,4,5,6,7], at:[.25,.5,2,4,7,11,16], steps:['La nuit','La lueur','Les panneaux en fil','La table','Le globe','Les satellites','La projection']}
 ];
 // Prévu à terme : 10 arènes, de plus en plus longues (8 · 10 · 12 · 15 · 18 · 22 · 26 · 30 · 35 · 40 h) — 13/11, Eric : « trop long ».
 // Dans chaque arène, les éléments arrivent vite au début puis ralentissent (Arène 1 : 15 min, 30 min, 1 h, 1 h 30, 2 h 15, 3 h, 4 h, 5 h, 6 h 30, 8 h).
