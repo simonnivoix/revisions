@@ -1819,6 +1819,69 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
   @keyframes roomIn{from{opacity:0;transform:translateY(10px) scale(.95)}}
   @media (prefers-reduced-motion:reduce){ .roombub{animation:roomFade 200ms ease both}.roombub.out{transform:none} @keyframes roomFade{from{opacity:0}} }
   .joinpanel .matchips{margin:4px 0 0}
+
+  /* ---------- Arène 4 « Hologramme » (29/11, maquette maquettes/arene4-holo/d-melange.html validée par Eric) ----------
+     Mélange « Globe » + « Table de projection », sans éclairage. 7 éléments = 7 niveaux visuels (lvMax 7) — « Le scintillement » retiré le 29/11 (Eric).
+     Décor (globe, noyau, anneau, satellites, faisceaux, particules) : holoBg() + holoTick() dans le script. */
+  /* 1 La nuit : couleurs (ARENAS[3].lv) + nébuleuses et étoiles sur 3 plans (parallaxe) */
+  .ho-neb,.ho-stars,.ho-sl,.ho-ring{position:absolute;inset:0}
+  .ho-neb{background:radial-gradient(60% 45% at 30% 10%,#0F2A55 0,transparent 70%),radial-gradient(50% 45% at 100% 100%,#2A0F55 0,transparent 70%)}
+  .ho-sl{inset:-60px;will-change:transform}.ho-sl i{position:absolute;width:1px;height:1px;border-radius:50%}.ho-sl.l3 i{width:2px;height:2px}
+  .ho-sl svg{position:absolute;inset:0;width:100%;height:100%}.ho-sl svg path{fill:none;stroke:rgba(127,166,217,.33);stroke-width:1;stroke-dasharray:3 4}
+  /* 2 La lueur */
+  body[data-arena=holo].as2 :is(.hello h1,.ptitle h1,.sesshead h2,.statcard .big,.tbstat .v){text-shadow:0 0 18px rgba(54,231,255,.45)}
+  body[data-arena=holo].as2 .tab.on{color:#36E7FF;background:rgba(54,231,255,.08);box-shadow:inset 0 0 0 1px rgba(54,231,255,.4),0 0 22px rgba(54,231,255,.14)}
+  body[data-arena=holo].as2 :is(.cta,.tbcta,.bigwork,.authcta,.addbtn,.mdbtn.primary,.arbtn:not(.soft),.agdaypick.on span,.agdaypick.on b):not(:disabled){color:#03121C}
+  body[data-arena=holo].as2 :is(.cta,.tbcta,.bigwork,.authcta,.addbtn,.mdbtn.primary,.arbtn:not(.soft)):not(:disabled){box-shadow:inset 0 0 0 1px rgba(155,242,255,.4),0 8px 28px rgba(54,231,255,.28)}
+  body[data-arena=holo].as2 .arseg b{background:#36E7FF;box-shadow:0 0 10px #36E7FF}
+  body[data-arena=holo].as2 .sbbrand .logo{color:#03121C}
+  /* 3 Les panneaux en fil : contour lumineux sur trame de points + coins de visée cyan (haut) et rose (bas) */
+  body[data-arena=holo].as3 :is(.mcard,.chartbox,.panel,.card,.statcard,.prevrow,.streak,.countdown,.countcard,#reglages .secblock){background:linear-gradient(#36E7FF,#36E7FF) 7px 7px/14px 2px no-repeat,linear-gradient(#36E7FF,#36E7FF) 7px 7px/2px 14px no-repeat,
+    linear-gradient(#FF4FD8,#FF4FD8) calc(100% - 7px) calc(100% - 7px)/14px 2px no-repeat,linear-gradient(#FF4FD8,#FF4FD8) calc(100% - 7px) calc(100% - 7px)/2px 14px no-repeat,
+    radial-gradient(circle,rgba(54,231,255,.13) 1px,transparent 1.5px) 0 0/14px 14px,rgba(8,19,42,.74);
+    border:1px solid rgba(54,231,255,.4);box-shadow:0 0 0 1px rgba(54,231,255,.1),0 0 24px rgba(54,231,255,.1),inset 0 0 26px rgba(54,231,255,.07)}
+  /* lignes à l'intérieur d'un bloc (tâches, chapitres) : le fil sans les coins de visée — pas de « carte dans la carte » */
+  body[data-arena=holo].as3 :is(.chap,.agtxt:not(.aghd),.agbox){background:radial-gradient(circle,rgba(54,231,255,.1) 1px,transparent 1.5px) 0 0/14px 14px,rgba(8,19,42,.6);border:1px solid rgba(54,231,255,.28);box-shadow:none}
+  body[data-arena=holo].as3 .tabbar{background:radial-gradient(circle,rgba(54,231,255,.1) 1px,transparent 1.5px) 0 0/14px 14px,rgba(6,14,32,.82)}
+  @media (min-width:821px){ body[data-arena=holo].as3 .tabbar{border-right:1px solid rgba(54,231,255,.35)} }
+  body[data-arena=holo].as3 .topbar{background:rgba(5,10,24,.72);border-bottom:1px solid rgba(54,231,255,.25)}
+  body[data-arena=holo].as3 :is(.prevrow,.chap){border-style:solid}
+  body[data-arena=holo].as3 :is(.matchip,.optchip,.segb,.agdaypick,.agreb){border:1px solid rgba(54,231,255,.35)}
+  body[data-arena=holo].as3 :is(.matchip,.optchip,.segb).on{background:rgba(54,231,255,.22);border-color:#36E7FF;box-shadow:0 0 0 1px #36E7FF,0 0 14px rgba(54,231,255,.3);color:#F2FDFF}
+  /* 4 La table (sol holographique) · 5 Le globe (noyau, anneaux, rayons, anneau de particules) : tout est dessiné dans le canvas .ho-ring par holoTick().
+     29/11 (Eric : « ça bug encore total ») : les anneaux à masque CSS qui tournaient, le cœur aux ombres de 120 px qui pulsait, le sol 3D animé
+     et la grille de l'Accueil inclinée en 3D saturaient Safari. Plus AUCUNE animation CSS dans le décor (test 28). */
+  .ho-ring{width:100%;height:100%}
+  /* 6 Les satellites (tes matières) : moitié avant DEVANT les cartes (.ho-front dans #arenaDeco) ; faisceaux du noyau vers les cartes */
+  .ho-front{position:fixed;inset:0;width:100vw;height:100vh}
+  /* 7 La projection : particules lentes, rayons du noyau, bouton cyan → rose, segments qui coulent, « Cette semaine » en colonnes de lumière */
+  body[data-arena=holo].as7 :is(.cta,.tbcta,.bigwork):not(:disabled){background:linear-gradient(90deg,#36E7FF,#8B5CFF 55%,#FF4FD8);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 10px 40px rgba(139,92,255,.4)}
+  body[data-arena=holo].as7 .arseg b{background:linear-gradient(90deg,#36E7FF,#8B5CFF,#FF4FD8);}
+  .howeek{padding:16px 18px 14px;border-radius:14px;border:1px solid rgba(54,231,255,.4);margin:0 0 14px;
+    background:radial-gradient(circle,rgba(54,231,255,.13) 1px,transparent 1.5px) 0 0/14px 14px,rgba(8,19,42,.74);box-shadow:0 0 24px rgba(54,231,255,.1),inset 0 0 26px rgba(54,231,255,.07)}
+  .howeek h3{font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;margin:0}
+  .howeek h3 span{font-size:14px;color:#36E7FF;font-variant-numeric:tabular-nums}
+  .hwbars{display:flex;gap:10px;align-items:flex-end;height:150px;margin-top:10px;padding:0 4px;background:linear-gradient(rgba(54,231,255,.2),rgba(54,231,255,.2)) 0 calc(100% - 22px)/100% 1px no-repeat}
+  .hwb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+  .hwb b{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.hwb small{font-size:12px;color:var(--muted);font-weight:700;height:18px}
+  .hwc{position:relative;width:100%;max-width:34px;height:var(--h);min-height:3px;border:1px solid rgba(54,231,255,.6);border-radius:4px 4px 2px 2px;background:linear-gradient(0deg,rgba(54,231,255,.33),rgba(54,231,255,.06));
+    box-shadow:0 0 14px rgba(54,231,255,.2),inset 0 0 10px rgba(54,231,255,.2);transform-origin:50% 100%;animation:hoGrow 1.1s cubic-bezier(.23,1,.32,1) both}
+  .hwc::before{content:"";position:absolute;left:-1px;right:-1px;top:-5px;height:9px;border-radius:50%;background:#9BF2FF;box-shadow:0 0 12px #36E7FF;opacity:.85}
+  .hwb.td .hwc{border-color:#FF8FE6;background:linear-gradient(0deg,rgba(255,79,216,.4),rgba(139,92,255,.13));box-shadow:0 0 18px rgba(255,79,216,.33)}
+  .hwb.td .hwc::before{background:#FFB8F0;box-shadow:0 0 14px #FF4FD8}.hwb.td b,.hwb.td small{color:#FFB8F0}
+  @keyframes hoGrow{from{transform:scaleY(.05);opacity:0}to{transform:none;opacity:1}}
+  /* bannière (route, portail, carte d'accueil) */
+  .rb-holo{background:radial-gradient(70% 90% at 85% 50%,rgba(54,231,255,.25),transparent 60%),radial-gradient(60% 80% at 0 100%,rgba(139,92,255,.3),transparent 60%),#050A18;color:#DDF6FF;border:1px solid rgba(54,231,255,.55);box-shadow:0 0 30px rgba(54,231,255,.2)}
+  .rb-holo .rbname{text-shadow:-1.5px 0 rgba(255,79,216,.6),1.5px 0 rgba(54,231,255,.6),0 0 14px rgba(54,231,255,.5)}
+  .rb-holo .rbpill{background:rgba(54,231,255,.12);color:#36E7FF}
+  .rb-holo .arseg i{background:rgba(54,231,255,.15)}.rb-holo .arseg b{background:linear-gradient(90deg,#36E7FF,#FF4FD8)}
+  .rb-holo .rbgo{background:linear-gradient(90deg,#36E7FF,#8B5CFF,#FF4FD8);color:#fff;border-radius:10px;padding:6px 12px}
+  .arintro .rb-holo .aibtn{background:linear-gradient(90deg,#36E7FF,#8B5CFF,#FF4FD8);color:#fff}
+  body[data-arena=holo] .badge{color:#111}
+  body[data-arena=holo] .chartsvg .cg{stroke:#24365E} body[data-arena=holo] .chartsvg :is(.cyl,.cxl,.cay){fill:#9AB0D0}
+  @media (prefers-reduced-motion:reduce){ .hwc{animation:none!important} }
+  body[data-arena=holo].as3 #reglages .panel{background:none;border:none;box-shadow:none}
+  body[data-arena=holo].as3 :is(#modal,.overlay) .panel{background:#0B1830}
 </style>
 </head>
 <body>
@@ -1893,7 +1956,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261129-170948';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261130-195253';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -2047,7 +2110,16 @@ const ARENAS=[
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : la nuit, le terminal, les pixels, le néon… jusqu\'à la borne complète.',
   // Niveau 10 coupé en deux (25/11) : 10 = la barre qui balaye l'écran, 11 = les points qui clignotent + la borne complète.
   lvMax:11,
-  grp:[3,5,6,7,9,10,11], at:[1,2,4,6,8,10,12], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']}
+  grp:[3,5,6,7,9,10,11], at:[1,2,4,6,8,10,12], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']},
+ // Arène 4 « Hologramme » (29/11, maquette maquettes/arene4-holo/d-melange.html validée par Eric) : 7 éléments = 7 niveaux visuels.
+ {k:'holo', nom:'Arène 4', d:15, desc:'Lumière et profondeur.', wc:'#36E7FF', hl:'#FF4FD8', fx:['#36E7FF','#8B5CFF','#FF4FD8','#9BF2FF','#FFFFFF'], swatch:'linear-gradient(135deg,#050A18 50%,#36E7FF 50%)',
+  look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#B0B0B5','--line':'#48484A',
+    '--primary':'#7C7C80','--rouge':'#FB4F6E','--orange':'#FB923C','--jaune':'#FACC15','--vert':'#3FA877','--vertc':'#7CC49C','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
+  lv:{1:{'--bg':'#050A18','--bg2':'#12203D','--card':'#0B1630','--ink':'#DDF6FF','--muted':'#8FA8C8','--line':'#1D2E52','--primary':'#3A6FB5'},
+      2:{'--primary':'#36E7FF','--onp':'#03121C','--line':'#1E3A5E','--ring':'rgba(54,231,255,.25)'}},
+  intro:'Elle commence grise et vide. À chaque élément, un morceau de l\'hologramme arrive : la nuit, la lueur, les panneaux, la table… jusqu\'au globe et à ses satellites.',
+  lvMax:7,   // « Le scintillement » (lignes d'écran, bande qui descend, titres dédoublés) retiré le 29/11 (Eric)
+  grp:[1,2,3,4,5,6,7], at:[1,2,4,6,9,12,15], steps:['La nuit','La lueur','Les panneaux en fil','La table','Le globe','Les satellites','La projection']}
 ];
 // Prévu à terme : 10 arènes, de plus en plus longues (8 · 10 · 12 · 15 · 18 · 22 · 26 · 30 · 35 · 40 h) — 13/11, Eric : « trop long ».
 // Dans chaque arène, les éléments arrivent vite au début puis ralentissent (Arène 1 : 15 min, 30 min, 1 h, 1 h 30, 2 h 15, 3 h, 4 h, 5 h, 6 h 30, 8 h).
@@ -2135,6 +2207,9 @@ function arenaCard(){
 }
 // Emblème dessiné de chaque arène (au centre de la bannière de l'Accueil, comme l'arène de Clash).
 const ARENA_EMBLEMS={
+  holo:`<svg viewBox="0 0 120 90" aria-hidden="true"><defs><radialGradient id="hoEmb"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#36E7FF"/><stop offset="1" stop-color="#8B5CFF" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="60" cy="45" r="16" fill="url(#hoEmb)"/><g fill="none" stroke="#36E7FF" stroke-width="2"><circle cx="60" cy="45" r="32"/><ellipse cx="60" cy="45" rx="13" ry="32"/><ellipse cx="60" cy="45" rx="25" ry="32"/><path d="M28 45h64M33 29h54M33 61h54" stroke="#8B5CFF"/></g>
+    <ellipse cx="60" cy="45" rx="50" ry="12" fill="none" stroke="#FF4FD8" stroke-width="1.6" stroke-dasharray="3 4" transform="rotate(-14 60 45)"/><circle cx="104" cy="35" r="4" fill="#FF4FD8"/></svg>`,
   arcade:`<svg viewBox="0 0 120 90" aria-hidden="true" shape-rendering="crispEdges"><rect x="34" y="62" width="52" height="14" fill="#1C2438" stroke="#FF4FD8" stroke-width="3"/>
     <rect x="57" y="34" width="6" height="30" fill="#6E7891"/><rect x="49" y="20" width="22" height="18" fill="#FF4FD8"/><rect x="53" y="22" width="6" height="6" fill="#FFB3EE"/>
     <rect x="74" y="66" width="7" height="6" fill="#FFE14D"/>${[[14,22],[20,16],[26,22],[20,28]].map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="6" fill="#3DFF8B"/>`).join('')}
@@ -2202,6 +2277,7 @@ function renderArenes(){
 function fmtH(h){ return fmtDur(Math.round(h*60)*60000); }
 // Widgets Accueil de l'arène Widgets (anneau du jour + semaine en barres, élément 7 « Les widgets »).
 function arenaWidgets(){
+  if(arOn('holo',7)) return holoWeek();
   if(!arOn('widgets',7)) return '';
   const w=todayWorkMs(), goal=2*3600000, p=Math.min(1,w/goal), C=2*Math.PI*36;
   const ring=`<div class="w"><div class="ring">
@@ -2222,6 +2298,7 @@ function arenaWidgets(){
 }
 // Décor global (fond + éléments posés sur l'écran) et classes d'étapes sur <body>. Appelée à chaque render().
 function updateArena(){
+  holoMatsAt=0;   // satellites : noms/couleurs des matières relus au prochain dessin
   if(arHoldLook) return;   // portail en cours : l'ancien look reste affiché jusqu'à la transformation
   const fx=arFixed(), chosen=curTheme();
   if(fx!==null && !arenaDone(fx)){ applyTheme(chosen); return; }   // style plus débloqué (remise à zéro, autre compte…) : Clair à l'écran, choix gardé
@@ -2254,6 +2331,7 @@ function updateArena(){
         b+=Array.from({length:90},(_,n)=>`<span class="ar-pix${n%3?'':' c'}" style="position:absolute;left:${rnd(n)*100}%;top:${rnd(n+40)*100}%;animation-delay:${rnd(n+7)*2.6}s;background:${pc[n%5]};opacity:.85"></span>`).join(''); }
       d=[[10,'<div class="ar-sweep"></div>']];
     }
+    if(k==='holo'){ b=holoBg(S); if(S>=6) d=[[6,'<canvas class="ho-front"></canvas>']]; }
     if(k==='widgets'){
       if(S>=2) b='<div class="ar-wbg"></div>';
       if(S>=6) b+=[['#FF7A59','-5%','10%',420],['#6A5CFF','60%','-10%',480],['#00D1B8','30%','60%',380]]
@@ -2267,6 +2345,7 @@ function updateArena(){
     }
     bg.innerHTML=b;
     if(k==='widgets' && S>=6) arWander(bg);
+    if(k==='holo') holoStart();
     arBubCache=null;
     dc.innerHTML=d.filter(([n])=>S>=n).map(([n,h])=>n>prevS?h.replace(/^<(\w+) class="/,'<$1 class="ardeco-new '):h).join('');
     dc.dataset.v=want;
@@ -2282,6 +2361,132 @@ function updateArena(){
   if(!seenRaw || seenRaw.i!==i) writeArenaSeen({i,s:Sx});   // jamais redescendu dans la même arène (heures retirées puis rendues = pas de révélations rejouées)
   else if(Sx>seenRaw.s) queueStepReveal();
   else { try{ if(localStorage.getItem(ARENA_PEND_KEY) && !document.querySelector('.arwarp')) queueStepReveal(); }catch(e){} }   // carte restée ouverte quand l'appli a été fermée (19/11 : ne revenait plus)
+}
+// ---------- Arène 4 « Hologramme » : décor ----------
+// Fond selon le niveau S (1…8). Le globe est dessiné en 2D (méridiens = ellipses dont la largeur suit cos(angle)) :
+// la version 3D CSS s'aplatissait dans Safari dès qu'un parent avait un filtre, un masque ou overflow:hidden (vérifié sur la maquette).
+function holoBg(S){
+  const rnd=n=>((Math.sin(n*12.9898)*43758.5453)%1+1)%1;
+  let b='';
+  if(S>=1){ b+='<div class="ho-neb"></div><div class="ho-stars">'+[[140,'#8FA8C8',.55],[80,'#DDF6FF',.8],[34,'#DDF6FF',1]].map(([n,c,a],li)=>{
+      let h=''; for(let i=0;i<n;i++) h+=`<i style="left:${(rnd(i*3+li*500)*100).toFixed(2)}%;top:${(rnd(i*7+li*900)*100).toFixed(2)}%;background:${c};opacity:${(a*(.4+rnd(i+li*77)*.6)).toFixed(2)}"></i>`;
+      if(li===1){ const K=[[[12,18],[17,24],[22,21],[27,28],[24,35]],[[70,12],[75,16],[82,14],[86,20]],[[60,78],[66,72],[72,76],[70,84]]];
+        h+=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${K.map(p=>`<path vector-effect="non-scaling-stroke" d="M${p.map(q=>q.join(' ')).join(' L')}"/>`).join('')}</svg>`
+          +K.flat().map(([x,y])=>`<i style="left:${x}%;top:${y}%;width:3px;height:3px;background:#fff;box-shadow:0 0 6px #9BF2FF"></i>`).join(''); }
+      return `<div class="ho-sl l${li+1}">${h}</div>`; }).join('')+'</div>'; }
+  if(S>=4) b+='<canvas class="ho-ring"></canvas>';   // sol, globe, noyau, anneaux, satellites (arrière), faisceaux, particules : un seul canvas
+  return b;
+}
+var holoRAF=0, holoT=0, holoPrev=0, holoMx=0, holoMy=0, holoSx=0, holoSy=0, holoCards=[], holoCardsAt=0, holoBeamsAt=0, holoMats=null, holoMatsAt=0, holoRingPts=null,
+    holoBeams=[], holoDust=null, holoFrame=0, holoGeo=null, holoGeoAt=0, holoPar='';
+addEventListener('pointermove',e=>{ if(e.pointerType==='touch') return; holoMx=e.clientX/innerWidth-.5; holoMy=e.clientY/innerHeight-.5; },{passive:true});
+addEventListener('resize',()=>{ holoGeoAt=0; },{passive:true}); addEventListener('scroll',()=>{ holoCardsAt=Math.min(holoCardsAt,performance.now()-350); },{passive:true});
+function holoStart(){
+  if(!holoRingPts) holoRingPts=Array.from({length:520},()=>({a:Math.random()*6.283,r:1.2+Math.random()*.42+(Math.random()<.3?Math.random()*.15:0),ph:Math.random()*6.28,f:.6+Math.random()*2.2,
+    c:Math.random()<.14?'#FF8FE6':Math.random()<.2?'#B9A4FF':'#9BF2FF',s:Math.random()<.08?2:1.4}));
+  holoMatsAt=0; holoCardsAt=0; holoBeamsAt=0; holoGeoAt=0; holoPar='';
+  if(!holoRAF){ holoPrev=performance.now(); holoRAF=requestAnimationFrame(holoTick); }
+}
+// Satellites = tes matières (couleur, temps passé dessus → taille et vitesse)
+function holoMatList(){
+  const tot={}; (data.sessions||[]).forEach(x=>{ if(x.end) tot[x.mat]=(tot[x.mat]||0)+Math.max(0,(Date.parse(x.end)-Date.parse(x.start))||0); });
+  const L=(data.matieres||[]).slice(0,6), prev=holoMats||[];
+  return L.map((m,i)=>{ const o=prev.find(p=>p.id===m.id); return {id:m.id, n:m.nom, c:/^#[0-9A-Fa-f]{6}$/.test(m.color||'')?m.color:'#36E7FF', h:(tot[m.id]||0)/3600000,
+    rad:1.18+i*.22, fl:[.42,.5,.38,.46,.4,.48][i], tilt:[-14,-6,-22,-10,-18,-4][i]*Math.PI/180, a:o?o.a:i*1.7}; });
+}
+// 29/11 (Eric : « ça ralentit toute l'appli et tout l'ordi », puis « ça bug encore total ») : tout le décor qui bouge est dessiné ICI, dans un seul canvas
+// en résolution 1, à 30 images/s, sans shadowBlur. Aucune animation CSS, aucun masque, aucun filtre, aucune 3D sur le contenu (Safari les recalcule à chaque image).
+function holoGeom(W,Hh){ const desk=W>820, sb=desk?((document.querySelector('.tabbar')||{}).offsetWidth||230):0;
+  const size=desk?Math.min(Hh*.96,W*.78):W*1.25; return {X:desk?sb+(W-sb)/2:W/2, Y:desk?Hh*.52:Hh*.38, Rg:size/2, sb}; }
+function holoTick(t){
+  const bg=document.getElementById('arenaBg'), on=document.body.dataset.arena==='holo' && bg && bg.querySelector('.ho-stars');
+  if(!on){ holoRAF=0; return; }
+  holoRAF=requestAnimationFrame(holoTick);
+  if(document.hidden || focusShown || document.querySelector('#breathe:not(.hidden),#arenes:not(.hidden)')) return;   // rien à dessiner sous un plein écran
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  holoFrame++; if(holoFrame%(calm?60:2)) return;   // 30 images/s (mouvement réduit : 1 par seconde, décor figé)   // 30 images/s : c'est du décor de fond
+  const dt=calm?0:Math.min(80,t-holoPrev); holoPrev=t; holoT+=dt/1000;
+  const B=document.body, lv=n=>B.classList.contains('as'+n), W=innerWidth, Hh=innerHeight, now=t;
+  // parallaxe des étoiles (1) : écrite seulement si la souris a bougé
+  holoSx+=(holoMx-holoSx)*.12; holoSy+=(holoMy-holoSy)*.12;
+  const par=Math.round(holoSx*120)+','+Math.round(holoSy*120);
+  if(par!==holoPar && !calm){ holoPar=par; bg.querySelectorAll('.ho-sl').forEach((l,k)=>{ const f=[6,16,30][k]; l.style.transform=`translate3d(${(-holoSx*f*2).toFixed(1)}px,${(-holoSy*f*2).toFixed(1)}px,0)`; }); }
+  const cv=bg.querySelector('.ho-ring'); if(!cv || !lv(4)) return;
+  if(!holoGeo || now-holoGeoAt>500){ holoGeoAt=now; holoGeo=holoGeom(W,Hh); }
+  const fit=c=>{ if(c.width!==W||Math.abs(c.height-Hh)>100){ c.width=W; c.height=Hh; } const x=c.getContext('2d'); x.clearRect(0,0,W,Hh); return x; };
+  const {X,Y,Rg,sb}=holoGeo, R=Rg*.93, cx=fit(cv), TAU=Math.PI*2;
+  // 4. sol holographique : grille en perspective qui défile vers l'horizon
+  { const top=Hh*.6, hz=Hh*.5, vx=sb+(W-sb)/2, sc=(holoT*.18)%1; cx.lineWidth=1;
+    for(let k=0;k<12;k++){ const z=(k+sc)/12, y=hz+(Hh-hz)*z*z; if(y<top) continue; cx.strokeStyle=`rgba(54,231,255,${(.32*Math.min(1,(y-top)/(Hh*.18))).toFixed(3)})`; cx.beginPath(); cx.moveTo(sb,y); cx.lineTo(W,y); cx.stroke(); }
+    for(let k=-14;k<=14;k++){ const xb=vx+k*90; cx.strokeStyle='rgba(139,92,255,.16)'; cx.beginPath(); cx.moveTo(vx+(xb-vx)*.25,top); cx.lineTo(xb,Hh); cx.stroke(); } }
+  if(!lv(5)) return;
+  // 5. noyau : halo qui respire, cœur qui pulse, deux anneaux d'énergie en sens contraire, rayons (7)
+  const br=1+.08*Math.sin(holoT*2*Math.PI/7), pu=1+.15*Math.sin(holoT*2*Math.PI/3.6);
+  let gr=cx.createRadialGradient(X,Y,0,X,Y,R*.62*br); gr.addColorStop(0,'rgba(54,231,255,.33)'); gr.addColorStop(.5,'rgba(139,92,255,.2)'); gr.addColorStop(.8,'rgba(255,79,216,.07)'); gr.addColorStop(1,'rgba(255,79,216,0)');
+  cx.fillStyle=gr; cx.beginPath(); cx.arc(X,Y,R*.62*br,0,TAU); cx.fill();
+  if(lv(7)){ cx.save(); cx.translate(X,Y); cx.rotate(holoT*TAU/90); cx.strokeStyle='rgba(54,231,255,.10)'; cx.lineWidth=2;
+    for(let k=0;k<16;k++){ const a=k*TAU/16; cx.beginPath(); cx.moveTo(Math.cos(a)*R*.16,Math.sin(a)*R*.16); cx.lineTo(Math.cos(a)*R*.7,Math.sin(a)*R*.7); cx.stroke(); } cx.restore(); }
+  [[.38,24,1,['#36E7FF','#8B5CFF','#FF4FD8']],[.28,17,-1,['#FF4FD8','#36E7FF','#8B5CFF']]].forEach(([rf,per,dir,cols])=>{ const rr=R*rf, a0=dir*holoT*TAU/per;
+    cx.lineWidth=Math.max(2,R*.012); cols.forEach((c,k)=>{ const a=a0+k*TAU/3; cx.strokeStyle=c; cx.globalAlpha=.85; cx.beginPath(); cx.arc(X,Y,rr,a,a+TAU*.16); cx.stroke();
+      cx.globalAlpha=.25; cx.lineWidth=Math.max(6,R*.04); cx.beginPath(); cx.arc(X,Y,rr,a,a+TAU*.16); cx.stroke(); cx.lineWidth=Math.max(2,R*.012); }); cx.globalAlpha=1; });
+  const hr=R*.075*pu; gr=cx.createRadialGradient(X,Y,0,X,Y,hr*4); gr.addColorStop(0,'#fff'); gr.addColorStop(.12,'#C9FAFF'); gr.addColorStop(.26,'rgba(54,231,255,.85)'); gr.addColorStop(.5,'rgba(139,92,255,.3)'); gr.addColorStop(1,'rgba(139,92,255,0)');
+  cx.fillStyle=gr; cx.beginPath(); cx.arc(X,Y,hr*4,0,TAU); cx.fill();
+  // globe : 12 méridiens qui tournent (un tour en 60 s), 7 parallèles, contour, orbite en pointillés
+  const a0=holoT*TAU/60;
+  cx.save(); cx.translate(X,Y); cx.rotate(-14*Math.PI/180); cx.lineWidth=1.5;
+  for(let i=0;i<12;i++){ const c=Math.abs(Math.cos(a0+i*Math.PI/12)); cx.strokeStyle=`rgba(54,231,255,${(.18+.42*c).toFixed(2)})`; cx.beginPath(); cx.ellipse(0,0,Math.max(.5,Rg*c),Rg,0,0,TAU); cx.stroke(); }
+  cx.lineWidth=1; cx.strokeStyle='rgba(139,92,255,.42)';
+  [-0.8,-0.55,-0.28,0,0.28,0.55,0.8].forEach(f=>{ const w=Math.sqrt(1-f*f)*Rg; cx.beginPath(); cx.ellipse(0,f*Rg,w,w*.22,0,0,TAU); cx.stroke(); });
+  cx.lineWidth=2; cx.strokeStyle='rgba(54,231,255,.5)'; cx.beginPath(); cx.arc(0,0,Rg,0,TAU); cx.stroke();
+  cx.setLineDash([3,6]); cx.lineWidth=1; cx.strokeStyle='rgba(255,79,216,.4)'; cx.beginPath(); cx.ellipse(0,0,Rg*1.12,Rg*1.12*.26,0,0,TAU); cx.stroke(); cx.setLineDash([]);
+  cx.restore();
+  // anneau de particules : derrière le globe = plus sombre
+  const rt=-14*Math.PI/180, ct=Math.cos(rt), st=Math.sin(rt);
+  holoRingPts.forEach(p=>{ p.a+=dt*0.00006*(2.2-p.r); const x=Math.cos(p.a)*p.r*R, y=Math.sin(p.a)*p.r*R*.24, back=Math.sin(p.a)<0;
+    cx.globalAlpha=(.35+.65*(.5+.5*Math.sin(holoT*p.f+p.ph)))*(back?.35:1); cx.fillStyle=p.c; cx.fillRect(X+x*ct-y*st, Y+x*st+y*ct, p.s, p.s); });
+  cx.globalAlpha=1;
+  const fr=document.querySelector('#arenaDeco .ho-front');
+  if(!lv(6) || !fr) return;
+  if(!holoMats || !holoMatsAt || now-holoMatsAt>30000){ holoMats=holoMatList(); holoMatsAt=now||1; }
+  if(now-holoCardsAt>500){ holoCardsAt=now;
+    holoCards=[...document.querySelectorAll('.wrap :is(.mcard,.chap,.chartbox,.panel,.card,.statcard,.prevrow,.streak,.countdown,.countcard,.secblock,.agbox,.agtxt,.arhero,.arwid,.howeek,.cta,.bigwork,.hello,.amisw,.seclabel),.tabbar,.topbar,.mqt')]
+      .map(e=>e.getBoundingClientRect()).filter(r=>r.width>0 && r.bottom>0 && r.top<Hh); }
+  const fx=fit(fr); fx.font='600 12px "Avenir Next",-apple-system,sans-serif'; cx.font=fx.font;
+  const mh=Math.max(1,...holoMats.map(m=>m.h));
+  holoMats.forEach(m=>{ const k=m.h/mh; m.a+=dt*0.00002*(1+k*2);
+    const c=Math.cos(m.tilt), s=Math.sin(m.tilt), rr=m.rad*R;
+    cx.save(); cx.translate(X,Y); cx.rotate(m.tilt); cx.setLineDash([2,7]); cx.strokeStyle=m.c+'55'; cx.lineWidth=1; cx.beginPath(); cx.ellipse(0,0,rr,rr*m.fl,0,0,Math.PI*2); cx.stroke(); cx.restore(); cx.setLineDash([]);
+    const x=Math.cos(m.a)*rr, y=Math.sin(m.a)*rr*m.fl, back=Math.sin(m.a)<0, px=X+x*c-y*s, py=Y+x*s+y*c, sz=(5+k*6)*(back?.75:1.1);
+    const hid=holoCards.some(r=>px>r.left-120&&px<r.right+6&&py>r.top-16&&py<r.bottom+16),
+      over=!back && holoCards.some(r=>px>r.left-sz*2&&px<r.right+sz*2&&py>r.top-sz*2&&py<r.bottom+sz*2), K=(back||over)?cx:fx;   // devant seulement dans le vide : sur un bloc, il passe derrière (jamais sur un texte ou un bouton)
+    K.globalAlpha=back?(hid?.3:.5):1;
+    const gr=K.createRadialGradient(px-sz*.3,py-sz*.3,0,px,py,sz*2.4); gr.addColorStop(0,'#fff'); gr.addColorStop(.18,m.c); gr.addColorStop(.45,m.c+'55'); gr.addColorStop(1,m.c+'00');
+    K.fillStyle=gr; K.beginPath(); K.arc(px,py,sz*2.4,0,Math.PI*2); K.fill();   // le halo est dans le dégradé (pas de shadowBlur, très lent)
+    if(!hid){ K.fillStyle=back?'#8FA8C8':'#DDF6FF'; K.fillText(m.n.length>22?m.n.slice(0,21)+'…':m.n, px+sz+8, py-2); if(m.h>0){ K.fillStyle=back?'#8FA8C8':'#9BF2FF'; K.fillText(fmtDur(m.h*3600000), px+sz+8, py+13); } }
+    K.globalAlpha=1; });
+  // faisceaux du noyau vers les blocs à l'écran (ordi) : cibles recalculées 2 fois par seconde, impulsions dessinées dans le canvas
+  if(now-holoBeamsAt>500){ holoBeamsAt=now; holoBeams = W<=820 ? [] : [...document.querySelectorAll('.wrap :is(.arhero,.statcard,.countdown,.card,.panel,.amisw,.arwid,.howeek,.streak,.chartbox,#home .mcard,#reglages .secblock)')]
+      .map(e=>e.getBoundingClientRect()).filter(r=>r.width>0 && r.bottom>0 && r.top<Hh).slice(0,10).map(r=>{ const tx=Math.max(r.left,Math.min(X,r.right)), ty=Math.max(r.top,Math.min(Y,r.bottom));
+        return {tx, ty, qx:(X+tx)/2+(ty-Y)*.18, qy:(Y+ty)/2-(tx-X)*.18}; }); }
+  cx.lineWidth=1; cx.strokeStyle='rgba(54,231,255,.16)';
+  holoBeams.forEach((b,i)=>{ cx.beginPath(); cx.moveTo(X,Y); cx.quadraticCurveTo(b.qx,b.qy,b.tx,b.ty); cx.stroke();
+    const u=((holoT/3.2)+i*.22)%1, v=1-u, px=v*v*X+2*v*u*b.qx+u*u*b.tx, py=v*v*Y+2*v*u*b.qy+u*u*b.ty, pk=i%3===2;
+    const gr=cx.createRadialGradient(px,py,0,px,py,7); gr.addColorStop(0,pk?'#FFD0F5':'#E4FCFF'); gr.addColorStop(.4,pk?'rgba(255,79,216,.6)':'rgba(54,231,255,.6)'); gr.addColorStop(1,'rgba(54,231,255,0)');
+    cx.fillStyle=gr; cx.beginPath(); cx.arc(px,py,7,0,Math.PI*2); cx.fill(); });
+  // élément 7 : particules qui montent lentement (28 à 54 s pour traverser l'écran)
+  if(lv(7)){ if(!holoDust) holoDust=Array.from({length:46},(_,n)=>({x:Math.random(), y:Math.random(), v:1/(28+Math.random()*26), dx:(Math.random()-.5)*.03, z:1.5+Math.random()*2.5, c:n%3===0?'#FF4FD8':n%4===0?'#8B5CFF':'#36E7FF'}));
+    holoDust.forEach(p=>{ p.y-=p.v*dt/1000; if(p.y<-.02){ p.y=1.02; p.x=Math.random(); } const px=(p.x+p.dx*(1-p.y))*W, py=p.y*Hh, a=Math.min(1,(1-p.y)*6,p.y*8);
+      cx.globalAlpha=Math.max(0,a)*.9; const gr=cx.createRadialGradient(px,py,0,px,py,p.z*1.8); gr.addColorStop(0,'#fff'); gr.addColorStop(.35,p.c); gr.addColorStop(1,p.c+'00');
+      cx.fillStyle=gr; cx.beginPath(); cx.arc(px,py,p.z*1.8,0,Math.PI*2); cx.fill(); });
+    cx.globalAlpha=1; }
+}
+// Élément 7 : « Cette semaine » en colonnes de lumière (7 derniers jours, aujourd'hui en rose), à la place des widgets de l'Arène 2.
+function holoWeek(){
+  const t0=localDay(Date.now()), days=Array.from({length:7},(_,k)=>addDays(t0,k-6));
+  const ms=days.map(d=>{ const e=addDays(d,1); return (data.sessions||[]).reduce((s,x)=>{ const t=Date.parse(x.start); return (x.end&&t>=d&&t<e)?s+Math.max(0,Date.parse(x.end)-t):s; },0); });
+  const mx=Math.max(...ms,1), tot=ms.reduce((a,b)=>a+b,0);
+  if(!tot) return '';   // rien fait en 7 jours : pas 7 colonnes vides
+  return `<div class="howeek"><h3>7 derniers jours <span>${fmtDur(tot)}</span></h3><div class="hwbars">${ms.map((v,k)=>`<div class="hwb${k===6?' td':''}"><b>${v?fmtDur(v).replace(/ /g,'\u00a0'):'—'}</b><i class="hwc" style="--h:${Math.round(v/mx*100)}px;animation-delay:${k*.05}s"></i><small>${'DLMMJVS'[new Date(days[k]).getDay()]}</small></div>`).join('')}</div></div>`;
 }
 // Arène 2 « Le mouvement » : le fond, les halos et l'aurore dérivent LENTEMENT vers des points tirés au hasard (plus d'aller-retour droite/gauche identique).
 function arWander(root){
@@ -2797,6 +3002,8 @@ function openStepReveal(i,n){
 }
 // Ce qui a changé avec chaque élément (sur l'Accueil). 'bg' = le changement est dans le fond : le contenu s'efface 5 s pour le laisser voir.
 const ARENA_HL={
+  holo:['bg','.tab.on, .tbcta, .cta, .bigwork, .hello h1, .statcard .big, .tbstat .v','.statcard, .prevrow, .panel, .streak, .countdown, .tabbar, .topbar, .card',
+        'bg','bg','bg','.howeek, .tbcta, .cta, .bigwork, .arseg'],
   brutal:['bg','.mcard, .statcard, .prevrow, .panel, .streak, .countdown, .topbar, .tabbar','.mcard, .statcard, .prevrow, .panel, .streak, .countdown, .matchip, .topbar','.hello h1, .ptitle h1, .statcard .big, .seclabel .t, .tbstat .v',
           '.tab.on, .matchip.on','.statgrid .statcard, .streak, .countdown, .prevrow, .mcard, .agbox, .chap','.tbcta, .cta, .bigwork','.hello h1, .ptitle h1, .seclabel .t','.pbar, .pbar2, .bar, .arseg, .chartsvg, .todochk','bg'],
   arcade:['bg','.hello h1, .ptitle h1, .statcard .lbl, .seclabel .t, .tbstat .k','.statcard, .prevrow, .panel, .streak, .countdown, .topbar, .tabbar','.tab.on, .tabbar, .topbar, .tbcta','.hello h1, .ptitle h1',
@@ -4060,7 +4267,7 @@ function renderAccueil(){
     </div></div>`;
 
   // Ordi : tableau de bord en colonnes qui tient sur un écran ; mobile : même ordre qu'avant (une colonne).
-  const left = hello + (arenasOn()?arenaCard():'') + countdownBanner() + streak + stats + arenaWidgets() + cta;
+  const left = hello + (arenasOn()?arenaCard():'') + countdownBanner() + streak + stats + (arOn('holo',7) ? cta + arenaWidgets() : arenaWidgets() + cta);   // Arène 4 : « 7 derniers jours » sous le bouton (maquette)
   a.innerHTML = !data.matieres.length ? left + (tdayTasks.length||overdue.length?today:'') + subjects
     : `<div class="accgrid"><div class="acol left">${left}<div class="recapw">${recap}</div></div><div class="acol right">${today}${bosser}${amisCard()}${apercu}</div></div>`;
 }
@@ -5704,7 +5911,7 @@ function qFlip(id,k){ const t=(data.todos||[]).find(x=>x.id===id); if(!t) return
   render=function(){
     const key=viewKey(), same=key===lastView; lastView=key;
     const out=r0.apply(this,arguments);
-    if(same){ try{ document.getAnimations().forEach(a=>{ if(a.animationName==='rise'||a.animationName==='fade'){
+    if(same){ try{ document.getAnimations().forEach(a=>{ if(a.animationName==='rise'||a.animationName==='fade'||a.animationName==='hoGrow'){
       const t=a.effect&&a.effect.target; if(t && t.closest('.wrap') && !t.closest('.overlay,#modal,.authov,.focusov,.brov,.roadov,.undotoast,.arwarp,.argauge,.arintro,.arspot')) a.finish(); } }); }catch(e){} }
     return out;
   };
@@ -5788,7 +5995,9 @@ async function syncAmisStats(){
 function friendView(s){
   if(!s || typeof s!=='object') return null;
   const now=Date.now(), at=Date.parse(s.at||'')||0, day=localDay(now), atDay=localDay(at), act=Date.parse(s.active||'')||0;
-  const live=!!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS, run=live?s.run:null;
+  const live=!!act && now-act<MAX_SESSION_MS && now-at<MAX_SESSION_MS;
+  // ami encore sur une version d'avant `run` (son appli ne se met à jour qu'après sa session) : en chrono simple, le temps en cours = depuis son début
+  const run=!live ? null : ('run' in s) ? s.run : s.roomMode==='libre' ? {from:s.active, to:null} : null;
   return {arena:Math.max(0,+s.arena||0), el:Math.max(0,+s.el||0), N:Math.max(0,+s.N||0),
     streak: atDay>=addDays(day,-1) ? (+s.streak||0) : 0,
     today: (atDay===day ? (+s.today||0) : 0) + runMs(run, day, now),
