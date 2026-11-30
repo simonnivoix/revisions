@@ -1956,7 +1956,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261130-195853';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261130-210420';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -2091,7 +2091,7 @@ const ARENAS=[
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : le papier, les contours, les ombres… jusqu\'au relief complet.',
   // 25/11 (Eric : « trop d'éléments, on voit pas la diff ») : 10 niveaux visuels regroupés en 6 éléments (grp = dernier niveau de chaque élément).
   // at = heures (depuis le début de l'arène) où chaque élément arrive — heures pile (27/11, Eric : « pas 1 h 47, c'est moche »).
-  grp:[2,4,6,8,9,10], at:[.25,.5,1,2,3.5,5.5], steps:['Le papier et les contours','Les ombres et le gras','Le jaune et les couleurs','Le gros bouton et le surligneur','Les barres','Le relief']},
+  grp:[2,4,6,8,9,10], at:[.25,.5,1,2,3.5,5.5], pt:2, steps:['Le papier et les contours','Les ombres et le gras','Le jaune et les couleurs','Le gros bouton et le surligneur','Les barres','Le relief']},
  {k:'widgets', nom:'Arène 2', d:8, desc:'Verre dépoli et dégradés.', wc:'#A78BFA', fx:['#FF7A59','#6A5CFF','#00B3A4','#FFD76A','#FFFFFF'], swatch:'linear-gradient(135deg,#FF7A59,#6A5CFF,#00B3A4)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#A1A1A6','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
@@ -2099,7 +2099,7 @@ const ARENAS=[
       3:{'--bg2':'rgba(255,255,255,.16)','--card':'rgba(255,255,255,.14)','--line':'rgba(255,255,255,.22)','--shadow':'0 10px 30px rgba(0,0,0,.16)'},
       4:{'--primary':'#FFD76A','--ring':'rgba(255,215,106,.28)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau arrive : la nuit, les couleurs, le verre… jusqu\'à l\'aurore.',
-  grp:[3,5,6,7,8,9,10], at:[.25,.5,1,2,3.5,5.5,8], steps:['La nuit et le verre','Les gros chiffres et le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
+  grp:[3,5,6,7,8,9,10], at:[.25,.5,1,2,3.5,5.5,8], pt:2, steps:['La nuit et le verre','Les gros chiffres et le reflet','Le mouvement','Les widgets','Les bulles','Les étoiles','L\'aurore']},
  {k:'arcade', nom:'Arène 3', d:12, desc:'Néons et pixels.', wc:'#FF4FD8', fx:['#3DFF8B','#FFE14D','#FF4FD8','#4DE1FF','#FFFFFF'], swatch:'linear-gradient(135deg,#0B0F1A 50%,#FF4FD8 50%)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#B0B0B5','--line':'#48484A',
     '--primary':'#7C7C80','--rouge':'#FF8A8A','--orange':'#FFB067','--jaune':'#FFE066','--vert':'#5EEAB0','--vertc':'#D9F99D','--shadow':'none','--ring':'rgba(255,255,255,.14)'}},
@@ -2110,7 +2110,7 @@ const ARENAS=[
   intro:'Elle commence grise et vide. À chaque élément, un morceau du style arrive : la nuit, le terminal, les pixels, le néon… jusqu\'à la borne complète.',
   // Niveau 10 coupé en deux (25/11) : 10 = la barre qui balaye l'écran, 11 = les points qui clignotent + la borne complète.
   lvMax:11,
-  grp:[3,5,6,7,9,10,11], at:[.25,.5,1.5,3,5,8,12], steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']},
+  grp:[3,5,6,7,9,10,11], at:[.25,.5,1.5,3,5,8,12], pt:2, steps:['Le terminal et les pixels','Le néon et le titre','Les couleurs','Les barres','Le clignotant et les lignes d\'écran','Le balayage','La borne']},
  // Arène 4 « Hologramme » (29/11, maquette maquettes/arene4-holo/d-melange.html validée par Eric) : 7 éléments = 7 niveaux visuels.
  {k:'holo', nom:'Arène 4', d:16, desc:'Lumière et profondeur.', wc:'#36E7FF', hl:'#FF4FD8', fx:['#36E7FF','#8B5CFF','#FF4FD8','#9BF2FF','#FFFFFF'], swatch:'linear-gradient(135deg,#050A18 50%,#36E7FF 50%)',
   look:{vars:{'--bg':'#2C2C2E','--bg2':'#3A3A3C','--card':'#3A3A3C','--ink':'#E5E5EA','--muted':'#B0B0B5','--line':'#48484A',
@@ -2119,7 +2119,7 @@ const ARENAS=[
       2:{'--primary':'#36E7FF','--onp':'#03121C','--line':'#1E3A5E','--ring':'rgba(54,231,255,.25)'}},
   intro:'Elle commence grise et vide. À chaque élément, un morceau de l\'hologramme arrive : la nuit, la lueur, les panneaux, la table… jusqu\'au globe et à ses satellites.',
   lvMax:7,   // « Le scintillement » (lignes d'écran, bande qui descend, titres dédoublés) retiré le 29/11 (Eric)
-  grp:[1,2,3,4,5,6,7], at:[.25,.5,2,4,7,11,16], steps:['La nuit','La lueur','Les panneaux en fil','La table','Le globe','Les satellites','La projection']}
+  grp:[1,2,3,4,5,6,7], at:[.25,.5,2,4,7,11,16], pt:2, steps:['La nuit','La lueur','Les panneaux en fil','La table','Le globe','Les satellites','La projection']}
 ];
 // Prévu à terme : 10 arènes, de plus en plus longues (8 · 10 · 12 · 15 · 18 · 22 · 26 · 30 · 35 · 40 h) — 13/11, Eric : « trop long ».
 // Dans chaque arène, les éléments arrivent vite au début puis ralentissent (Arène 1 : 15 min, 30 min, 1 h, 1 h 30, 2 h 15, 3 h, 4 h, 5 h, 6 h 30, 8 h).
@@ -2142,13 +2142,28 @@ function totalWorkH(){
 const ARENA_GIFT_H = 5/60;
 function giftArenaMinutes(){
   if(!arenasOn()) return 0;
-  const i=arenaIdx(), S=arenaStep(i); if(S>=arN(i)) return 0;
-  const left=arenaAt(i,S+1)-totalWorkH();
+  const i=arenaIdx(), S=arenaStep(i); if(S>=arN(i) && (!hasPortal(i) || portalOpen(i))) return 0;
+  const left=arNextAt(i,S)-totalWorkH();
   if(!(left>1e-9 && left<=ARENA_GIFT_H+1e-9)) return 0;
   const g=left+1e-6; data.arenaBonus=(+data.arenaBonus||0)+g; return g;   // heures offertes (gardées dans les données : synchronisées, jamais reprises)
 }
 function arenaIdx(){ const i=(typeof data!=='undefined'&&data.arena)||0; return Math.min(Math.max(0,i),ARENAS.length-1); }
-function arenaStart(i){ return ARENAS.slice(0,i).reduce((s,a)=>s+a.d,0); }
+function arenaStart(i){ return ARENAS.slice(0,i).reduce((s,a)=>s+a.d+(a.pt||0),0); }
+// Portail = un élément de plus à gagner (30/11, Eric : « pour passer le portail, un élément en plus : on profite de l'arène finie ») :
+// A.pt heures de travail après le dernier élément. La dernière arène n'a pas de portail (pas de suivante).
+function hasPortal(i){ return i<ARENAS.length-1; }
+function portalAt(i){ return arenaStart(i)+ARENAS[i].d+(hasPortal(i)?(ARENAS[i].pt||0):0); }
+function portalOpen(i){ return hasPortal(i) && totalWorkH()>=portalAt(i)-1e-9; }
+function arNextAt(i,S){ return S<arN(i)?arenaAt(i,S+1):portalAt(i); }   // prochain palier (élément suivant, ou le portail une fois l'arène complète)
+// Position avec le portail : N + part du trajet vers le portail (pour la jauge d'après le bilan).
+function arenaPosP(i,h){ const N=arN(i), e=arenaAt(i,N); if(!hasPortal(i) || h<=e) return arenaPos(i,h); return N+Math.min(1,(h-e)/Math.max(1e-9,portalAt(i)-e)); }
+// Déjà passé un portail avant cette règle : on offre le temps des portails passés (la position dans l'arène ne bouge pas).
+function portalMigrate(){
+  if(typeof data==='undefined' || !data || data.ptMig) return;
+  const i=Math.min(Math.max(0,data.arena||0),ARENAS.length-1), g=ARENAS.slice(0,i).reduce((s,a)=>s+(a.pt||0),0);
+  if(g>0) data.arenaBonus=(+data.arenaBonus||0)+g;
+  data.ptMig=1;
+}
 // Heure (cumulée) où l'élément n de l'arène i est atteint, et position continue 0…10 dans l'arène pour h heures (paliers A.at).
 // Éléments (ce qu'on gagne et révèle) ≠ niveaux visuels (règles CSS as1…asN, couleurs lv) : un élément = un ou plusieurs niveaux (A.grp).
 function arN(i){ return ARENAS[i].grp.length; }                       // nombre d'éléments de l'arène
@@ -2190,8 +2205,8 @@ function arenaCard(){
   // éléments pas encore révélés : la pastille et le texte ne les annoncent pas (surprise de la carte qui se retourne)
   const N=arN(i), into=Math.min(arenaPos(i,totalWorkH()), N);   // la barre suit les heures (un segment atteint mais pas encore révélé reste plein : il ne redescend plus)
   const seg=Array.from({length:N},(_,k)=>`<i><b style="width:${Math.max(0,Math.min(1,into-k))*100}%"></b></i>`).join('');
-  const left=arenaAt(i,arenaStep(i)+1)-totalWorkH();
-  const foot = S<arenaStep(i) ? `<b>Nouvel élément à découvrir !</b>` : S>=N ? (last?'<b>Arène complète !</b> La suivante arrive bientôt.':`<b>Arène complète !</b> Le portail est ouvert.`)
+  const left=arNextAt(i,arenaStep(i))-totalWorkH(), po=portalOpen(i);
+  const foot = S<arenaStep(i) ? `<b>Nouvel élément à découvrir !</b>` : S>=N ? (last?'<b>Arène complète !</b> La suivante arrive bientôt.':po?`<b>Arène complète !</b> Le portail est ouvert.`:`<b>Arène complète !</b> Changement de monde dans ${fmtDur(left*3600000).replace(/ /g,'\u00a0')}`)
     : `<b>Élément ${S} / ${N}</b> · prochain élément dans ${fmtDur(left*3600000).replace(/ /g,'\u00a0')}`;
   const look=arenaLook()===A.k;
   return `<button class="arhero" onclick="openRoad()" aria-label="${A.nom} : voir ma route">${arenaBanner(i,`
@@ -2201,7 +2216,7 @@ function arenaCard(){
       <div class="arseg">${seg}</div>
       <div class="rbsub">${foot}</div>`)}</button>
     <div class="arbtns">
-      ${S>=N&&!last?`<button class="arbtn portal" onclick="enterNextArena()">Passer le portail →</button>`:''}
+      ${S>=N&&po?`<button class="arbtn portal" onclick="enterNextArena()">Passer le portail →</button>`:''}
       ${!look&&arFixed()===null?`<button class="arbtn soft" onclick="applyTheme('arene');render()">Mettre le style de l'arène</button>`:''}
     </div>`;
 }
@@ -2232,28 +2247,32 @@ function closeRoad(){ document.getElementById('arenes').classList.add('hidden');
 function renderArenes(){
   const el=document.getElementById('arenes');
   const cur=arenaIdx(), H=totalWorkH(), last=ARENAS.length-1;
-  const capH=Math.max(arenaStart(cur), Math.min(H, arenaStart(cur)+ARENAS[cur].d));   // on ne dépasse pas le portail tant qu'on ne l'a pas passé
-  const S=arenaStep(cur), left=arenaAt(cur,S+1)-H;
+  const capH=Math.max(arenaStart(cur), Math.min(H, portalAt(cur)));   // on ne dépasse pas le portail tant qu'on ne l'a pas passé
+  const S=arenaStep(cur), left=arNextAt(cur,S)-H;
   const vis=arenaVisStep();
   let html=arenaBanner(-1,`<div class="rbtop"><small>Arène ${ARENAS.length+1}</small><span class="rbpill">${ic('lock',14)} bientôt</span></div>
     <div class="rbname">???</div><div class="rbsub">La suivante arrive bientôt.</div>`);
   for(let i=last;i>=0;i--){
     const A=ARENAS[i], st=arenaStart(i), known=i<=cur;
+    if(hasPortal(i)){ const lo=arenaAt(i,arN(i)), hi=portalAt(i), ok=known && capH>=hi-1e-9 && (i<cur || vis>=arN(i));
+      html+=`<div class="rrow ${(arN(i)+1)%2?'l':'r'} rportal${ok?' ok':''}" data-i="${i}" data-n="${arN(i)+1}" data-lo="${lo}" data-hi="${hi}">
+        <span class="rnode">${ok?ic('check',16):ic('lock',15)}</span>
+        <span class="rlab"><b>Le portail</b><small>${fmtH(hi)}</small></span></div>`; }
     for(let n=arN(i);n>=1;n--){
       const lo=arenaAt(i,n-1), hi=arenaAt(i,n), ok=known && capH>=hi-1e-9 && (i<cur || n<=vis);   // pas révélé = pas de nom (surprise gardée)
       html+=`<div class="rrow ${n%2?'l':'r'}${ok?' ok':''}" data-i="${i}" data-n="${n}" data-lo="${lo}" data-hi="${hi}">
         <span class="rnode">${ok?ic('check',16):n}</span>
         <span class="rlab"><b>${ok?escapeH(A.steps[n-1]):'???'}</b><small>${fmtH(hi)}</small></span></div>`;
     }
-    const ready=i===cur+1 && arenaStep(cur)>=arN(cur);
+    const ready=i===cur+1 && portalOpen(cur);
     const chip = i<cur?`${ic('check',14)} terminée` : i===cur?'tu es ici' : ready?'portail ouvert' : `${ic('lock',14)} dès ${fmtH(st)}`;
     html+=arenaBanner(known||ready?i:-1,`<div class="rbtop"><small>${i?'':'Départ'}</small><span class="rbpill">${chip}</span></div>
       <div class="rbname">${known||ready?A.nom:'???'}</div>
-      <div class="rbsub">${known||ready?A.desc+' ':''}${A.d} h pour la remplir.</div>
+      <div class="rbsub">${known||ready?A.desc+' ':''}${fmtH(A.d)} pour la remplir.</div>
       ${ready?`<button class="arbtn portal" onclick="enterNextArena()">Passer le portail →</button>`:''}`);
   }
   el.innerHTML=`<div class="roadhead"><div><b>Route des arènes</b>
-      <small>${fmtDur(H*3600000)} de travail · ${S>=arN(cur)?(cur<last?'portail ouvert !':'tout est débloqué'):`prochain élément dans ${fmtDur(left*3600000)}`}</small></div>
+      <small>${fmtDur(H*3600000)} de travail · ${S>=arN(cur)?(cur>=last?'tout est débloqué':portalOpen(cur)?'portail ouvert !':`changement de monde dans ${fmtDur(left*3600000)}`):`prochain élément dans ${fmtDur(left*3600000)}`}</small></div>
       <button class="roadx" onclick="closeRoad()" aria-label="Fermer la route">${ic('x',22)}</button></div>
     <div class="road" id="road"><div class="rrail"></div><div class="rfill" id="roadFill"></div>
       <div class="rme" id="roadMe"><span class="av">${ic('flame',20)}</span></div>${html}</div>`;
@@ -2262,7 +2281,7 @@ function renderArenes(){
   const yOf=h=>{
     const rows=[...road.querySelectorAll('.rrow')].filter(r=>+r.dataset.i<=cur);
     let r=rows.find(r=>h>=+r.dataset.lo && h<+r.dataset.hi), f;
-    if(!r){ r=rows.find(r=>+r.dataset.i===cur && +r.dataset.n===arN(cur)); f=1; }
+    if(!r){ r=rows.find(r=>+r.dataset.i===cur && +r.dataset.n===arN(cur)+(hasPortal(cur)?1:0)); f=1; }
     else f=(h-r.dataset.lo)/(r.dataset.hi-r.dataset.lo);
     return r.offsetTop + r.offsetHeight*(1-f);
   };
@@ -2298,6 +2317,7 @@ function arenaWidgets(){
 }
 // Décor global (fond + éléments posés sur l'écran) et classes d'étapes sur <body>. Appelée à chaque render().
 function updateArena(){
+  portalMigrate();
   holoMatsAt=0;   // satellites : noms/couleurs des matières relus au prochain dessin
   if(arHoldLook) return;   // portail en cours : l'ancien look reste affiché jusqu'à la transformation
   const fx=arFixed(), chosen=curTheme();
@@ -2604,7 +2624,7 @@ function openArenas(){
   const cur=arenaIdx(), m=document.getElementById('modal');
   const rows=ARENAS.map((A,i)=>{ const S=i<cur?arN(i):i===cur?arenaStep(i):0, lock=i>cur;
     return `<div class="arli${i===cur?' cur':''}${lock?' lock':''}">
-      <div class="arlh"><span>${i+1}. ${lock?'???':A.nom}</span><small>${i===0?'départ':'dès '+arenaStart(i)+' h'} · ${A.d} h</small></div>
+      <div class="arlh"><span>${i+1}. ${lock?'???':A.nom}</span><small>${i===0?'départ':'dès '+arenaStart(i)+' h'} · ${fmtH(A.d)}</small></div>
       ${lock?'':`<ol>${A.steps.map((s,n)=>`<li class="${n<S?'ok':''}">${n<S?escapeH(s)+' ✓':'???'}</li>`).join('')}</ol>`}</div>`; }).join('')
     + `<div class="arli lock"><div class="arlh"><span>${ARENAS.length+1}. ???</span><small>bientôt</small></div></div>`;
   m.innerHTML=`<div class="panel" role="dialog" aria-modal="true">
@@ -2760,7 +2780,7 @@ function arCountUp(el,to,dur,fmt){
     if(k<1&&el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
 function enterNextArena(){
-  const n=arenaIdx()+1, A=ARENAS[n], O=ARENAS[n-1]; if(!A || arenaStep(n-1)<arN(n-1) || document.querySelector('.arwarp')) return;
+  const n=arenaIdx()+1, A=ARENAS[n], O=ARENAS[n-1]; if(!A || !portalOpen(n-1) || document.querySelector('.arwarp')) return;
   arAudio(); const calm=prefersReduced();
   const w=document.createElement('div'); w.className='arwarp'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
   w.setAttribute('aria-label',`${O.nom} complète`); w.style.setProperty('--c',O.wc); w.style.setProperty('--n',A.wc);
@@ -2856,9 +2876,9 @@ function enterNextArena(){
       <div class="wenter p3"><div class="wptr"><div class="wtilt"><div class="wcard flipc">
         <div class="face front">${face(n,0)}</div>
         <div class="face back"><div class="rb rb-back"><div class="rbtop"><small>Nouvelle arène</small><span class="rbpill">${ic('lock',14)}</span></div>
-          <div class="bq">?</div><div class="rbname">???</div><div class="rbsub">${A.d} h pour la remplir</div><i class="sheen"></i></div></div>
+          <div class="bq">?</div><div class="rbname">???</div><div class="rbsub">${fmtH(A.d)} pour la remplir</div><i class="sheen"></i></div></div>
       </div></div></div></div>
-      <div class="winfo"><div class="wmeta">${A.d} h pour la remplir · ${arN(n)} éléments à découvrir</div><div class="wnext">${next}</div></div>
+      <div class="winfo"><div class="wmeta">${fmtH(A.d)} pour la remplir · ${arN(n)} éléments à découvrir</div><div class="wnext">${next}</div></div>
       <div class="wbtns"><button class="wbtn" data-go>Entrer dans l'arène</button></div>`;
     fx.retint(A.fx||[A.wc]);
     if(!calm){ const we=$('.wenter'); we.style.transition='none'; we.classList.add('on'); const tr=$('.wcard').getBoundingClientRect(); we.classList.remove('on'); void we.offsetWidth; we.style.transition='';
@@ -2907,7 +2927,7 @@ function openArenaIntro(i){
     <div class="aitop"><small>Nouvelle arène</small></div>
     <div class="aibody"><div class="aiemb">${ARENA_EMBLEMS[A.k]||''}</div>
       <h3 class="ait">Bienvenue dans ${escapeH(A.nom).replace(/ (\S+)$/,'&nbsp;$1')}</h3><p class="aip">${escapeH(A.intro||A.desc)}</p>
-      <div class="aifacts"><div><b>${A.d} h</b><small>pour la remplir</small></div><div><b>${fmtH(arenaAt(i,1)-arenaStart(i))}</b><small>pour le 1er élément</small></div>
+      <div class="aifacts"><div><b>${fmtH(A.d)}</b><small>pour la remplir</small></div><div><b>${fmtH(arenaAt(i,1)-arenaStart(i))}</b><small>pour le 1er élément</small></div>
         ${S>0?`<div><b>${S>=N?'—':fmtDur(left*3600000)}</b><small>avant le prochain</small></div>`:`<div><b>${N}</b><small>éléments à découvrir</small></div>`}</div>
       <div class="arseg">${Array.from({length:N},(_,j)=>`<i><b style="width:${j<S?100:0}%"></b></i>`).join('')}</div></div>
     <div class="aibtns">${btns}</div></div>`;
@@ -2944,12 +2964,13 @@ function openStepReveal(i,n){
   const w=document.createElement('div'); w.className='arwarp arstep'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
   w.setAttribute('aria-label',`Nouvel élément : ${A.steps[n-1]}`); w.style.setProperty('--c',A.wc);
   const N=arN(i), left=arenaAt(i,n+1)-H, more=S>n;
-  const sub = n>=N ? (last?'Arène complète ! La suivante arrive bientôt.':'Arène complète : <b>le portail est ouvert</b>')
+  const po=portalOpen(i);
+  const sub = n>=N ? (last?'Arène complète ! La suivante arrive bientôt.':po?'Arène complète : <b>le portail est ouvert</b>':`Arène complète ! <b>Changement de monde dans ${fmtDur(Math.max(0,portalAt(i)-H)*3600000)}</b>`)
     : more ? `Et ce n'est pas tout : <b>${S-n}</b> autre${S-n>1?'s':''} élément${S-n>1?'s':''} à découvrir`
     : `Prochain élément dans <b>${fmtDur(Math.max(0,left)*3600000)}</b>`;
   const look=arenaLook()===A.k;
-  const btns = (n>=N&&!last&&!more ? `<button class="wbtn" data-portal>Passer le portail</button>` : '')
-    + (look ? `<button class="${n>=N&&!last&&!more?'wsec':'wbtn'}" data-spot>Voir le changement</button>`
+  const btns = (n>=N&&po&&!more ? `<button class="wbtn" data-portal>Passer le portail</button>` : '')
+    + (look ? `<button class="${n>=N&&po&&!more?'wsec':'wbtn'}" data-spot>Voir le changement</button>`
             : `<button class="wbtn" data-look>Mettre le style pour le voir</button>`)
     + `<button class="wsec" data-close>${more?'Suivant':'Plus tard'}</button>`;
   w.innerHTML=`<div class="stg">
@@ -4906,18 +4927,20 @@ function debriefArena(d){
   const i=arenaIdx(), A=ARENAS[i], t0=Date.parse(d.start);
   // temps réellement enregistré depuis le début de la session (en Pomodoro : tous les blocs comptés)
   const gained=(data.sessions||[]).filter(x=>x.end && !x.sim && Date.parse(x.start)>=t0-1000).reduce((s,x)=>s+Math.max(0,Date.parse(x.end)-Math.max(ARENA_FROM,Date.parse(x.start))),0)/3600000;
-  const gift=+d.gift||0, duo=+d.duo||0, H=totalWorkH(), pos=h=>arenaPos(i,h);
-  return {i, from:pos(H-gained-gift-duo), to:pos(H), gained:gained+gift+duo, gift, duo, H, mat:d.mat, done:false};
+  const gift=+d.gift||0, duo=+d.duo||0, H=totalWorkH();
+  return {i, from:arenaPosP(i,H-gained-gift-duo), to:arenaPosP(i,H), gained:gained+gift+duo, gift, duo, H, mat:d.mat, done:false};
 }
 // Après le bilan : grande colonne d'énergie qui monte vers la carte « ??? » du prochain élément.
 // La colonne = le trajet jusqu'au PROCHAIN élément (45 min sur 2 h = un gros tiers qui monte). Plus elle monte, plus la carte
 // brille et tremble ; si elle l'atteint : explosion, « Nouvel élément ! », et la vraie carte se retourne juste après.
 // Fin : « encore N sessions comme celle-là » + bouton « Relancer une session » (donner envie d'en refaire une).
 function openGauge(r){
-  if(!r || !(r.gained>0) || !arenasOn() || document.querySelector('.argauge') || r.from>=arN(r.i)-1e-9) return;   // arène déjà complète : rien à remplir (le portail attend sur l'Accueil)
-  const A=ARENAS[r.i], last=r.i===ARENAS.length-1, per=n=>(arenaAt(r.i,n+1)-arenaAt(r.i,n))*3600000;   // durée de l'élément n (courbe : de plus en plus long)
-  const N=arN(r.i), S0=Math.floor(r.from+1e-9), S1=Math.min(N,Math.floor(r.to+1e-9)), crossed=S1-S0;
-  const leftMs=Math.max(0,(arenaAt(r.i,S1+1)-r.H)*3600000), gMs=r.gained*3600000;
+  if(!r || !(r.gained>0) || !arenasOn() || document.querySelector('.argauge')) return;
+  const NP=arN(r.i)+(hasPortal(r.i)?1:0);   // le portail = un tronçon de plus après le dernier élément
+  if(r.from>=NP-1e-9) return;   // portail déjà ouvert / dernière arène finie : rien à remplir
+  const A=ARENAS[r.i], last=r.i===ARENAS.length-1, per=n=>(arNextAt(r.i,n)-arenaAt(r.i,n))*3600000;   // durée du tronçon n (le dernier = le portail)
+  const N=arN(r.i), S0=Math.floor(r.from+1e-9), S1=Math.min(NP,Math.floor(r.to+1e-9)), crossed=S1-S0, crossedEl=Math.min(S1,N)-Math.min(S0,N), portHit=S1>N;
+  const leftMs=Math.max(0,(arNextAt(r.i,Math.min(S1,N))-r.H)*3600000), gMs=r.gained*3600000;
   const cols=[A.wc,'#FFFFFF'].concat(A.fx||[]);
   const w=document.createElement('div'); w.className='argauge'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
   w.setAttribute('aria-label',`${A.nom} : +${fmtDur(gMs)}`); w.style.setProperty('--c',A.wc);
@@ -4949,13 +4972,17 @@ function openGauge(r){
   let flipT=0;
   const flipCard=on=>{ clearTimeout(flipT); if(on===card.classList.contains('flip')) return; card.classList.toggle('flip',on); flipT=setTimeout(()=>card.classList.toggle('half',on),105); };
   const setCard=n=>{ $('[data-cn]').textContent = n>N ? (last?'Arène finie':'Portail') : `Élément ${n}`; };
-  const legs=[]; for(let n=S0;n<=Math.min(S1,N-1);n++){ const a=n===S0?r.from-S0:0, z=n<S1?1:r.to-n; legs.push({n,a,z}); }
+  const legs=[]; for(let n=S0;n<=Math.min(S1,NP-1);n++){ const a=n===S0?r.from-S0:0, z=n<S1?1:r.to-n; legs.push({n,a,z}); }
   let done=false, closed=false, raf, timers=[], li=0, shown=0, lastMin=-1;
   const sessions=Math.ceil(leftMs/Math.max(gMs,1)-1e-9);
   const giftTxt = (r.duo>0 ? `+${fmtDur(Math.max(60000,Math.round(r.duo*60)*60000))} de bonus pour avoir révisé à plusieurs. ` : '')
     + (r.gift>0 ? `${fmtDur(Math.max(60000,Math.round(r.gift*60)*60000))} offertes pour y arriver. ` : '');
-  const msg = crossed>0 ? `<b>${crossed>1?`Éléments ${S0+1} à ${S1} débloqués`:`Élément ${S1} débloqué`} !</b><small>${giftTxt}${crossed>1?'Ils t\'attendent':'Il t\'attend'} juste après.</small>`
-    : S1>=N ? (last?'<b>Arène complète !</b><small>La suivante arrive bientôt.</small>':'<b>Arène complète !</b><small>Le portail est ouvert.</small>')
+  const S1e=Math.min(S1,N);
+  const msg = portHit && crossedEl<=0 ? `<b>Portail ouvert !</b><small>${giftTxt}L'arène suivante t'attend.</small>`
+    : crossedEl>0 ? `<b>${crossedEl>1?`Éléments ${S0+1} à ${S1e} débloqués`:`Élément ${S1e} débloqué`}${portHit?' et portail ouvert':''} !</b><small>${giftTxt}${crossedEl>1?'Ils t\'attendent':'Il t\'attend'} juste après.</small>`
+    : S1>=N ? (last?'<b>Arène complète !</b><small>La suivante arrive bientôt.</small>'
+      : sessions<=1 ? `<b>Changement de monde dans ${fmtDur(leftMs)} !</b><small>${r.duo>0?giftTxt:''}Encore une session comme celle-là et le portail s'ouvre.</small>`
+      : `<b>Changement de monde dans ${fmtDur(leftMs)}</b><small>${r.duo>0?giftTxt:''}Encore ${sessions} sessions comme celle-là.</small>`)
     : sessions<=1 ? `<b>Plus que ${fmtDur(leftMs)} !</b><small>${r.duo>0?giftTxt:''}Encore une session comme celle-là et c'est débloqué.</small>`
     : `<b>Plus que ${fmtDur(leftMs)}</b><small>${r.duo>0?giftTxt:''}Encore ${sessions} sessions comme celle-là.</small>`;
   const matId=r.mat;
@@ -4965,9 +4992,10 @@ function openGauge(r){
     if(hitEnd){ setCard(S1); setV(1); flipCard(true); ring.classList.add('hit'); head.classList.remove('on'); }
     else { setCard(L?L.n+1:S1+1); if(L) setV(Math.min(1,L.z)); clearTimeout(flipT); card.classList.remove('flip','half'); ring.classList.remove('hit'); head.classList.toggle('on',!!L&&L.z>0&&!calm); }
     card.classList.remove('near'); cnt.textContent='+'+fmtDur(gMs);
-    w.querySelectorAll('.gsegs i').forEach((x,k)=>x.classList.toggle('got',k<S1));
+    w.querySelectorAll('.gsegs i').forEach((x,k)=>x.classList.toggle('got',k<S1e));
     $('.gmsg').innerHTML=msg; $('.gmsg').classList.add('on');
-    $('.gbtns').innerHTML = crossed>0 ? `<button class="gbtn" data-close>Découvrir</button>`
+    $('.gbtns').innerHTML = crossedEl>0 ? `<button class="gbtn" data-close>Découvrir</button>`
+      : portHit ? `<button class="gbtn" data-portal>Passer le portail</button><button class="gsec" data-close>Plus tard</button>`
       : `<button class="gbtn" data-again>Relancer une session</button><button class="gsec" data-close>Plus tard</button>`;
     $('.gbtns').classList.add('on');
     try{ arTone(1318.5,0,1.2,.03); arTone(1975.5,.09,1,.016); }catch(e){} };
@@ -4981,7 +5009,7 @@ function openGauge(r){
   };
   const runLeg=()=>{
     if(done) return; const L=legs[li]; if(!L){ finish(); return; }
-    setCard(L.n+1); ring.classList.remove('hit'); flipCard(false); arc.classList.remove('reset'); arc.style.opacity='';
+    setCard(L.n+1); $('[data-side]').textContent=L.n>=N?'vers le portail':'vers le prochain élément'; ring.classList.remove('hit'); flipCard(false); arc.classList.remove('reset'); arc.style.opacity='';
     lastTick=Math.floor(L.a*10); setV(L.a); head.classList.add('on');
     const span=L.z-L.a, dur=2200*Math.max(.45,span), t0=performance.now(), base=shown;
     try{ arTone(160+L.a*300,0,dur/1000,.035,'triangle',160+L.z*600,.3); arNoise(0,dur/1000,.035,250,250+L.z*2600,'bandpass',.7); }catch(e){}   // le souffle monte avec l'énergie
@@ -5004,10 +5032,11 @@ function openGauge(r){
   setCard(S0+1); if(legs[0]) setV(legs[0].a);   // l'anneau part de là où on en était, pas de 0
   if(calm) finish(); else timers.push(setTimeout(runLeg,700));
   const close=again=>{ if(closed) return; closed=true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); clearTimeout(flipT); fx.stop(); document.removeEventListener('keydown',onKey);
-    if(!again && crossed>0){ w.classList.add('leaving'); clearTimeout(stepRevealT); tryStepReveal(); setTimeout(()=>{ if(document.querySelector('.arwarp')) w.remove(); else { w.classList.remove('show'); setTimeout(()=>w.remove(),300); } },900); return; }   // la carte s'ouvre PAR-DESSUS la jauge : pas d'Accueil qui clignote entre les deux
+    if(!again && crossedEl>0){ w.classList.add('leaving'); clearTimeout(stepRevealT); tryStepReveal(); setTimeout(()=>{ if(document.querySelector('.arwarp')) w.remove(); else { w.classList.remove('show'); setTimeout(()=>w.remove(),300); } },900); return; }   // la carte s'ouvre PAR-DESSUS la jauge : pas d'Accueil qui clignote entre les deux
     w.classList.remove('show'); setTimeout(()=>{ w.remove(); if(again){ armed=matById(matId)?matId:null; goPage('session'); } else queueStepReveal(); },300); };
   const onKey=e=>{ if(e.key==='Escape'){ e.preventDefault(); done?close(false):finish(); } else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(!done) finish(); else (w.querySelector('.gbtn')||{click(){close(false)}}).click(); } };
-  w.addEventListener('click',e=>{ if(!done) return finish(); if(e.target.closest('[data-again]')) return close(true); if(e.target.closest('[data-close]')||!e.target.closest('.gbtns')) close(false); });
+  w.addEventListener('click',e=>{ if(!done) return finish(); if(e.target.closest('[data-again]')) return close(true);
+    if(e.target.closest('[data-portal]')){ close(false); setTimeout(enterNextArena,320); return; } if(e.target.closest('[data-close]')||!e.target.closest('.gbtns')) close(false); });
   document.addEventListener('keydown',onKey);
 }
 // Brouillon du bilan sur l'appareil : fermer l'appli pendant le bilan ne le perd plus (rouvert au prochain lancement, 24 h max).
@@ -6502,11 +6531,11 @@ totalWorkH=function(){ return Math.max(0,_mqTotal()+mqExtra()); };
 // --- Arènes : aller directement à l'élément voulu (en avant comme en arrière), sans carte de révélation ---
 function arenaJump(i,n){
   if(typeof arHoldLook!=='undefined' && arHoldLook) return;
-  i=Math.max(0,Math.min(ARENAS.length-1,i)); n=Math.max(0,Math.min(arN(i),n));
+  i=Math.max(0,Math.min(ARENAS.length-1,i)); n=Math.max(0,Math.min(arN(i)+(hasPortal(i)?1:0),n));   // arN+1 = portail ouvert
   try{ localStorage.removeItem(ARENA_OFF_KEY); }catch(e){}
   data.arena=i;
-  mqSetExtra(arenaAt(i,n)+1e-6-_mqTotal());
-  writeArenaSeen({i,s:n});
+  mqSetExtra((n>arN(i)?portalAt(i):arenaAt(i,n))+1e-6-_mqTotal());
+  writeArenaSeen({i,s:Math.min(n,arN(i))});
   applyTheme('arene'); save(); render();
 }
 function mqAddH(x){ mqSetExtra(mqExtra()+x); render(); }
@@ -6525,12 +6554,13 @@ function mqPaint(){
     +'<div class="mqcur"><button onclick="arenaJump('+i+','+(n-1)+')" '+(n<=0?'disabled':'')+' aria-label="Élément précédent">‹</button>'
     +'<div><b>Élément '+n+' / '+arN(i)+'</b><small>'+escapeH(name)+'</small></div>'
     +'<button onclick="arenaJump('+i+','+(n+1)+')" '+(n>=arN(i)?'disabled':'')+' aria-label="Élément suivant">›</button></div>'
-    +'<div class="mqgrid">'+Array.from({length:arN(i)+1},(_,k)=>'<button class="'+(k===n?'on':'')+'" onclick="arenaJump('+i+','+k+')">'+k+'</button>').join('')+'</div>'
+    +'<div class="mqgrid">'+Array.from({length:arN(i)+1},(_,k)=>'<button class="'+(k===n&&!portalOpen(i)?'on':'')+'" onclick="arenaJump('+i+','+k+')">'+k+'</button>').join('')+(hasPortal(i)?'<button class="'+(portalOpen(i)?'on':'')+'" onclick="arenaJump('+i+','+(arN(i)+1)+')" aria-label="Portail ouvert">P</button>':'')+'</div>'
     +'<div class="mqrow"><button onclick="arSpotlight('+i+','+n+',true)" '+(n<1?'disabled':'')+'>Voir le changement</button></div>'
     +'<div class="mqlbl">Rejouer</div><div class="mqrow">'
     +'<button onclick="mqReplayGauge(false)">La jauge</button><button onclick="mqReplayGauge(true)">Jauge + élément</button>'
     +'<button onclick="mqReplayReveal()">Révélation</button><button onclick="mqReplayPortal()">Le portail</button>'
     +'<button onclick="openArenaIntro(arenaIdx())">Arrivée</button></div>'
+    +'<div class="mqlbl">Présentation (nouveau compte)</div><div class="mqrow"><button onclick="obNewAccount()">Comme un nouveau compte</button><button onclick="obReplay()">Bienvenue seule</button><button onclick="obCelebrate()">Récompense</button>'+(ob.on?'<button onclick="obStop()">Arrêter</button>':'')+'</div>'
     +'<div class="mqlbl">Heures d\'arène · '+fmtDur(totalWorkH()*3600000)+'</div>'
     +'<div class="mqrow"><button onclick="mqAddH(1)">+1 h</button><button onclick="mqAddH(5)">+5 h</button><button onclick="mqRealH()">Remettre à 0</button></div>'
     +'<div class="mqlbl">Ailleurs dans l\'appli</div>'
@@ -6557,7 +6587,7 @@ function mqReplayReveal(){
 }
 function mqReplayPortal(){
   if(mqBusy()) return; const i=arenaIdx(), src=Math.max(0,Math.min(ARENAS.length-2, i>=1?i-1:0));
-  arenaJump(src,10); enterNextArena();
+  arenaJump(src,arN(src)+1); enterNextArena();
 }
 
 // --- Session : faire avancer le temps ---
@@ -6795,6 +6825,400 @@ window.mqEmpty=async function(){
   const ar=data.arena||0; data=prepare(clone(DEFAULT)); data.arena=ar; current=null; armed=null; sessPlan=[];
   save(); render();
 }
+
+// ===================== OUTIL : PRÉSENTATION AU PREMIER LANCEMENT (30/11, reprise de maquettes/presentation/) =====================
+// Local seulement. Ne se lance que depuis Outils → Présentation (ob.on). Données de suivi : suivi-revisions-bac-outils-presentation.
+;(()=>{ const st=document.createElement('style'); st.textContent=`  /* ===== PRÉSENTATION (premier lancement) — classes préfixées ob ===== */
+  .obov{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow-y:auto;
+        padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .obcard{width:100%;max-width:460px;display:flex;flex-direction:column;min-height:min(640px,100%);animation:obIn .4s ease both}
+  @keyframes obIn{from{opacity:0;transform:translateY(10px)}}
+  .obskip{align-self:flex-end;background:none;border:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 6px;cursor:pointer}
+  .obart{flex:1;display:grid;place-items:center;min-height:250px}
+  .obcard h2{font-size:28px;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+  .obcard p.obp{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 22px}
+  .obdots{display:flex;gap:7px;justify-content:center;margin-bottom:16px}
+  .obdots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
+  .obdots i.on{width:22px;background:var(--primary)}
+  .obbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:none;border-radius:14px;background:var(--primary);color:var(--onp,#fff);font-size:16.5px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .12s}
+  .obbtn:active{transform:scale(.985)}
+  .obbtn:disabled{background:var(--bg2);color:var(--muted);cursor:not-allowed}
+  .oblink{width:100%;background:none;border:none;color:var(--muted);font-weight:600;font-size:15px;font-family:inherit;min-height:46px;cursor:pointer;margin-top:4px}
+  .obbars{width:270px;max-width:100%}
+  .obmbar{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .obmbar b{font-size:14px}.obmbar span{font-weight:800;font-size:14px}
+  .obtrack{grid-column:1/-1;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}
+  .obtrack i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.3,1,.4,1)}
+  .obring{position:relative;width:210px;height:210px}
+  .obring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .obring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:42px;font-weight:800;font-variant-numeric:tabular-nums}
+  .obsegs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:270px;max-width:100%}
+  .obsegs i{height:48px;border-radius:12px;background:var(--bg2);transition:background .4s,transform .4s}
+  .obsegs i.lit{transform:translateY(-3px)}
+  .obstep{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 6px}
+  .obrow{display:flex;gap:8px}
+  .obin{flex:1;min-width:0;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;padding:0 14px;font-family:inherit}
+  .obplus{width:50px;flex-shrink:0;border:none;border-radius:12px;background:var(--primary);color:var(--onp,#fff);cursor:pointer;display:grid;place-items:center}
+  .obmine{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .obm{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:0 4px 0 14px;min-height:50px;box-shadow:var(--shadow);animation:obIn .3s ease both}
+  .obm .d{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+  .obm b{flex:1;font-size:15px;min-width:0;overflow-wrap:anywhere}
+  .obm input[type=date]{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:15px;padding:0 8px;margin-right:6px}
+  .obm .x{width:44px;height:44px;background:none;border:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+  .oblbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin:6px 0 8px}
+  .obchips{display:flex;flex-wrap:wrap;gap:8px}
+  .obchip{min-height:44px;padding:0 14px;border-radius:999px;border:none;background:var(--bg2);color:var(--ink);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+  .obgrow{flex:1}
+  /* quête sur l'Accueil */
+  .obquest{background:var(--card);border-radius:18px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow);border:2px solid color-mix(in srgb,var(--primary) 35%,transparent)}
+  .obqh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+  .obqh b{font-size:18px}.obqh span{font-size:13px;font-weight:700;color:var(--primary)}
+  .obqbar{height:10px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-bottom:10px}
+  .obqbar i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .8s cubic-bezier(.3,1,.4,1)}
+  .obq{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;margin-top:6px;border-radius:14px;border:none;background:var(--bg);color:var(--ink);text-align:left;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .obq .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);font-size:13px;font-weight:800;flex-shrink:0}
+  .obq small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .obq .go{margin-left:auto;color:var(--primary);display:flex}
+  .obq.next{background:color-mix(in srgb,var(--primary) 10%,var(--card));box-shadow:inset 0 0 0 2px var(--primary)}
+  .obq.done{opacity:.75;cursor:default}
+  .obq.done .n{background:var(--vert);border-color:var(--vert);color:#fff}
+  .obq.done .t{text-decoration:line-through;text-decoration-color:var(--muted)}
+  .obq.locked{opacity:.55;cursor:default}
+  .obq.pop .n{animation:obPop .6s ease}
+  @keyframes obPop{40%{transform:scale(1.4)}}
+  .obqskip{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;font-family:inherit;min-height:40px;margin-top:6px;cursor:pointer;padding:0}
+  /* bulle de guidage */
+  .obcoach{position:fixed;z-index:120;max-width:min(280px,calc(100vw - 32px));background:var(--ink);color:var(--card);border-radius:14px;padding:11px 14px;font-size:14.5px;line-height:1.4;font-weight:600;
+           box-shadow:0 12px 28px rgba(0,0,0,.28);pointer-events:none;animation:obCoach .35s cubic-bezier(.3,1.4,.5,1) both}
+  .obcoach::after{content:"";position:absolute;left:var(--ax,30px);width:14px;height:14px;background:var(--ink);transform:rotate(45deg);border-radius:3px}
+  .obcoach.below::after{top:-6px}.obcoach.above::after{bottom:-6px}
+  .obcoach.tip{pointer-events:auto;cursor:pointer}
+  .obcoach.tip small{display:block;font-weight:500;opacity:.7;margin-top:4px;font-size:12px}
+  @keyframes obCoach{from{opacity:0;transform:translateY(6px) scale(.96)}}
+  .obpulse{animation:obPulse 1.6s ease-out infinite!important;position:relative;z-index:2}
+  @keyframes obPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+  .obtoast{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);z-index:125;background:var(--vert);color:#fff;font-weight:700;border-radius:99px;padding:10px 18px;box-shadow:0 8px 20px rgba(0,0,0,.2);animation:obCoach .35s ease both}
+  .obdemo{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:60;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px dashed var(--muted);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+  /* célébration */
+  .obcele{position:fixed;inset:0;z-index:110;background:rgba(9,12,20,.84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;animation:obIn .3s ease both}
+  .obcele canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .obcele h2{font-size:30px;margin:0;letter-spacing:-.02em;position:relative}
+  .obcele p{margin:0;color:#CBD5E1;line-height:1.5;position:relative;max-width:34ch}
+  .obflip{width:240px;height:300px;perspective:900px;position:relative}
+  .obflip .in{position:absolute;inset:0;transition:transform .9s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
+  .obflip.open .in{transform:rotateY(180deg)}
+  .obface{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px}
+  .obface.f{background:linear-gradient(160deg,#334155,#0F172A);border:2px solid #475569;font-size:70px;font-weight:900;color:#94A3B8;animation:obShake .5s ease-in-out infinite alternate}
+  @keyframes obShake{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+  .obface.b{transform:rotateY(180deg);background:#F3F4F6;color:#111827;border:3px solid #111827;box-shadow:6px 6px 0 #111827}
+  .obface.b .em{width:70px;height:70px;border-radius:18px;background:#D1D5DB;display:grid;place-items:center;font-size:30px;font-weight:900}
+  .obface.b b{font-size:22px}.obface.b small{color:#4B5563;font-size:13px;line-height:1.45}
+  .obface.b small b{font-size:13px;color:#111827}
+  .obface.b .seg{display:flex;gap:4px;width:100%}.obface.b .seg i{flex:1;height:7px;border-radius:99px;background:#D1D5DB}
+  .obcele .obbtn{max-width:300px;position:relative}
+  .obcele .oblink{color:#CBD5E1;max-width:300px;position:relative}
+  @media (max-height:700px),(max-width:420px){ .obflip{width:230px;height:290px} .obcele{gap:12px} .obcele h2{font-size:25px} .obface{gap:8px;padding:16px} .obface.b .em{width:56px;height:56px;font-size:24px} }
+  @media (max-width:600px){ .obov{align-items:stretch} .obcard{min-height:100%} .obart{min-height:200px} }
+  .obreg{display:flex;flex-direction:column;gap:10px}
+  @media (prefers-reduced-motion: reduce){ .obov *,.obcele *,.obcoach,.obpulse{animation:none!important;transition:none!important} }`; document.head.appendChild(st); })();
+var OB_KEY='suivi-revisions-bac-outils-presentation';
+var ob=(()=>{ try{ return Object.assign({on:false,welcomed:false,quest:false,celebrated:false,seen:{}}, JSON.parse(localStorage.getItem(OB_KEY)||'{}')); }catch(e){ return {welcomed:false,quest:false,celebrated:false,seen:{}}; } })();
+function obSave(){ try{ localStorage.setItem(OB_KEY, JSON.stringify(ob)); }catch(e){} }
+var obGuide=null;          // étape guidée en cours (0..3) ou null
+var obLast=null;           // dernier état des étapes (pour voir ce qui vient d'être fait)
+var obCoachEl=null, obCoachKey='', obTipTimer=null;
+
+// ---------- Les 4 étapes, lues dans les vraies données ----------
+var OB_STEPS=[
+  ['Ajoute un chapitre','Et dis où tu en es'],
+  ['Planifie une tâche','Dans ton agenda'],
+  ['Lance ta 1re session','10 minutes suffisent'],
+  ['Fais ton bilan','À la fin de la session']];
+function obDone(){ return [
+  data.matieres.some(m=>m.chapitres.some(c=>(+c.pct||0)>0)),
+  (data.todos||[]).length>0,
+  (data.sessions||[]).length>0,
+  (data.debriefs||[]).length>0]; }
+function obQuestOver(){ return ob.quest || obDone().every(Boolean); }
+
+// Les arènes n'apparaissent qu'à la fin de la quête (comme une fonction qui se débloque dans un jeu).
+var _obArenasOn=arenasOn;
+arenasOn=function(){ return (!ob.on || ob.celebrated || ob.quest) && _obArenasOn(); };
+
+// ---------- 1) Bienvenue ----------
+var OB_SUGG=['Droit civil','Droit constitutionnel','Histoire du droit','Anglais','Économie','Méthodologie'];
+var obW=0, obMats=[], obDraft='';
+var OB_SLIDES=[
+  {h:'Suis ta maîtrise',p:'Pour chaque matière et chaque chapitre, tu dis où tu en es. Tu vois ta progression jour après jour.',art:'bars'},
+  {h:'Travaille au chrono',p:'Choisis une matière et une durée, puis lance le chrono. À la fin, un petit bilan de ce que tu as fait.',art:'ring'},
+  {h:'Débloque des arènes',p:'Tes heures de travail transforment l\'appli, élément par élément. Plus tu travailles, plus elle change.',art:'segs'}];
+function obArt(a){
+  if(a==='bars') return `<div class="obbars">${[['Droit civil',72,'var(--vert)'],['Anglais',48,'var(--jaune)'],['Histoire du droit',30,'var(--orange)']].map(([n,p,c])=>
+    `<div class="obmbar"><b>${n}</b><span style="color:${c}">${p}%</span><div class="obtrack"><i data-w="${p}" style="background:${c}"></i></div></div>`).join('')}</div>`;
+  if(a==='ring') return `<div class="obring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--bg2)" stroke-width="9"/>
+    <circle id="obRg" cx="50" cy="50" r="42" fill="none" stroke="var(--primary)" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" style="transition:stroke-dashoffset 2.4s ease"/></svg><div class="t" id="obRgT">0:00</div></div>`;
+  return `<div class="obsegs">${'<i></i>'.repeat(10)}</div>`;
+}
+function obOverlay(){ let o=document.getElementById('obov'); if(!o){ o=document.createElement('div'); o.id='obov'; o.className='obov'; document.body.appendChild(o); } return o; }
+function obWelcome(){
+  const s=OB_SLIDES[obW], o=obOverlay();
+  o.innerHTML=`<div class="obcard" role="dialog" aria-modal="true" aria-label="Présentation">
+    <button class="obskip" onclick="obAfterSlides()">Passer</button>
+    <div class="obart">${obArt(s.art)}</div>
+    <h2>${s.h}</h2><p class="obp">${s.p}</p>
+    <div class="obdots">${OB_SLIDES.map((_,i)=>`<i class="${i===obW?'on':''}"></i>`).join('')}</div>
+    <button class="obbtn" onclick="obNextSlide()">${obW<2?'Suivant':'C\'est parti'}</button></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    o.querySelectorAll('.obtrack i').forEach(i=>i.style.width=i.dataset.w+'%');
+    const rg=document.getElementById('obRg'); if(rg){ rg.style.strokeDashoffset=264*.3; let t=0; const iv=setInterval(()=>{ t+=37; const el=document.getElementById('obRgT'); if(!el||t>1500){ clearInterval(iv); return; } el.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); },60); }
+    const cols=['#9CA3AF','#FFD43B','#F472B6','#60A5FA','#34D399','#FFD43B','#F472B6','#60A5FA','#34D399','#A78BFA'];
+    o.querySelectorAll('.obsegs i').forEach((x,i)=>setTimeout(()=>{ x.style.background=cols[i]; x.classList.add('lit'); },250+i*170));
+  }));
+}
+function obNextSlide(){ if(obW<2){ obW++; obWelcome(); } else obAfterSlides(); }
+function obAfterSlides(){ obSetup1(); }
+function obSetup1(){
+  const o=obOverlay(), left=OB_SUGG.filter(x=>!obMats.some(m=>m.nom===x));
+  o.innerHTML=`<div class="obcard" role="dialog" aria-modal="true" aria-label="Tes matières">
+    <div class="obstep">1 sur 2</div>
+    <h2>Quelles matières tu révises ?</h2>
+    <p class="obp">Ajoute-les une par une. Tu pourras en ajouter d'autres plus tard.</p>
+    <div class="obrow"><input class="obin" id="obMIn" placeholder="Ex : Droit civil" maxlength="40" enterkeyhint="done" value="${escapeH(obDraft)}"
+      oninput="obDraft=this.value" onkeydown="if(event.key==='Enter')obAddMat()">
+      <button class="obplus" onclick="obAddMat()" aria-label="Ajouter la matière">${ic('plus',22)}</button></div>
+    <div class="obmine">${obMats.map((m,i)=>`<div class="obm"><span class="d" style="background:${m.color}"></span><b>${escapeH(m.nom)}</b>
+      <button class="x" onclick="obDelMat(${i})" aria-label="Retirer ${escapeH(m.nom)}">${ic('x',18)}</button></div>`).join('')}</div>
+    ${left.length?`<span class="oblbl">Idées</span><div class="obchips">${left.map(x=>`<button class="obchip" onclick="obAddMat('${x.replace(/'/g,"\\'")}')">+ ${x}</button>`).join('')}</div>`:''}
+    <div class="obgrow" style="min-height:20px"></div>
+    <button class="obbtn" onclick="obSetup2()" ${obMats.length?'':'disabled'}>${obMats.length?'Continuer':'Ajoute au moins une matière'}</button>
+    <button class="oblink" onclick="obFinishWelcome()">Plus tard</button></div>`;
+}
+function obAddMat(sugg){ const inp=document.getElementById('obMIn'), v=(sugg||(inp&&inp.value)||'').trim(); if(!v) return;
+  if(!obMats.some(m=>m.nom.toLowerCase()===v.toLowerCase())){
+    const used=new Set([...obMats,...data.matieres].map(m=>String(m.color).toUpperCase()));
+    obMats.push({nom:v.slice(0,40), color:MAT_PALETTE.find(c=>!used.has(c.toUpperCase()))||MAT_PALETTE[obMats.length%MAT_PALETTE.length], exam:null}); }
+  if(!sugg) obDraft='';
+  obSetup1(); const i=document.getElementById('obMIn'); if(i && matchMedia('(hover:hover)').matches) i.focus(); }
+function obDelMat(i){ obMats.splice(i,1); obSetup1(); }
+function obSetup2(){
+  const o=obOverlay();
+  o.innerHTML=`<div class="obcard" role="dialog" aria-modal="true" aria-label="Dates d'examen">
+    <div class="obstep">2 sur 2</div>
+    <h2>Tu as des dates d'examen ?</h2>
+    <p class="obp">On affichera un compte à rebours sur ton Accueil. C'est facultatif : laisse vide si tu ne sais pas encore.</p>
+    <div class="obmine">${obMats.map((m,i)=>`<label class="obm"><span class="d" style="background:${m.color}"></span><b>${escapeH(m.nom)}</b>
+      <input type="date" min="${dateKey(Date.now())}" value="${m.exam||''}" onchange="obMats[${i}].exam=this.value||null" aria-label="Date d'examen : ${escapeH(m.nom)}"></label>`).join('')}</div>
+    <div class="obgrow" style="min-height:20px"></div>
+    <button class="obbtn" onclick="obFinishWelcome()">Terminer</button>
+    <button class="oblink" onclick="obSetup1()">Retour</button></div>`;
+}
+function obFinishWelcome(){
+  obMats.forEach((m,i)=>{ const x={nom:m.nom, chapitres:[], id:genId(data.matieres.length+i), color:m.color}; if(m.exam) x.exam=m.exam; data.matieres.push(x); });
+  obMats=[]; obDraft=''; ob.welcomed=true; obSave();
+  const o=document.getElementById('obov'); if(o) o.remove();
+  page='accueil'; current=null; render(); window.scrollTo({top:0});
+  obUpdate();
+}
+function obReplay(){ obW=0; obMats=[]; obDraft=''; obGuide=null; obLast=null; ob={on:true,welcomed:false,quest:false,celebrated:false,seen:{}}; obSave(); obClearCoach(); obWelcome(); }
+function obStop(){ ob.on=false; obSave(); obGuide=null; obClearCoach(); document.getElementById('obov')?.remove(); document.querySelector('.obcele')?.remove(); render(); }
+window.obNewAccount=async function(){
+  if(data.matieres.length && !await uiConfirm('Vider tes données locales pour voir la présentation comme un nouveau compte ?',{title:'Présentation',ok:'Vider et commencer',danger:true})) return;
+  data=prepare(clone(DEFAULT)); current=null; armed=null; sessPlan=[]; page='accueil'; mqSetExtra(0); writeArenaSeen({i:0,s:0}); save(); render(); obReplay();
+};
+
+// ---------- 2) Quête sur l'Accueil ----------
+function obQuestHTML(pop){
+  const d=obDone(), n=d.filter(Boolean).length, next=d.indexOf(false);
+  return `<div class="obquest"><div class="obqh"><b>Tes premiers pas</b><span>${n} / 4</span></div>
+    <div class="obqbar"><i style="width:${n*25}%"></i></div>
+    ${OB_STEPS.map(([t,s],i)=>{ const st=d[i]?'done':i===next?'next':'locked';
+      return `<button class="obq ${st}${pop===i?' pop':''}" ${st==='next'?`onclick="obStart(${i})"`:'aria-disabled="true"'}>
+        <span class="n">${d[i]?ic('check',15):i+1}</span><span><span class="t">${t}</span><small>${s}</small></span>${st==='next'?`<span class="go">${ic('chevron',20)}</span>`:''}</button>`; }).join('')}
+    <button class="obqskip" onclick="obSkipQuest()">Je connais déjà, masquer</button></div>`;
+}
+var obPop=null;
+var _obRenderAccueil=renderAccueil;
+renderAccueil=function(){ _obRenderAccueil();
+  if(!ob.on || !ob.welcomed || obQuestOver()) return;
+  const a=document.getElementById('accueil'), h=a.querySelector('.hello');
+  if(h) h.insertAdjacentHTML('afterend', obQuestHTML(obPop)); obPop=null; };
+function obSkipQuest(){ ob.quest=true; ob.celebrated=true; obSave(); obGuide=null; render(); }
+function obStart(i){
+  obGuide=i;
+  if(i===0){ if(!data.matieres.length){ current=null; goPage('matieres'); } else openMatiere(0); }
+  else if(i===1||i===2){ goPage('session'); }
+  else if(i===3){ obGuide=2; goPage('session'); }   // le bilan vient à la fin d'une session : on refait le chemin de la session
+  setTimeout(obUpdate,60);
+}
+
+// ---------- Bulle de guidage ----------
+function obTarget(){
+  const vis=sel=>{ const e=document.querySelector(sel); if(!e) return null; const r=e.getBoundingClientRect(); return (r.width||r.height)?e:null; };
+  const modalOpen=!document.getElementById('modal').classList.contains('hidden');
+  const planOpen=!document.getElementById('planScreen').classList.contains('hidden');
+  const focusOpen=!document.getElementById('focus').classList.contains('hidden');
+  // le bilan : guidé dès qu'il s'ouvre pendant la quête
+  if(debrief && modalOpen && !obDone()[3] && !ob.quest) return debrief.mood ? ['#modal .mdbtn.primary','Valide ton bilan.'] : ['#modal .moods','Dis comment ça s\'est passé, puis coche ce que tu as fait.'];
+  if(obGuide===null){
+    if(page==='accueil' && ob.welcomed && !obQuestOver() && !modalOpen && document.querySelector('.obq.next'))
+      return ['.obq.next', obDone().some(Boolean)?'Étape suivante !':'Commence ici : chaque étape t\'apprend une partie de l\'appli.'];
+    return null;
+  }
+  if(obGuide===0){
+    if(modalOpen) return null;
+    if(page!=='matieres') return null;
+    if(!data.matieres.length) return vis('#home .addbtn')?['#home .addbtn','Ajoute ta première matière.']:null;
+    if(current===null) return ['#home .mcard','Ouvre ta matière.'];
+    const m=data.matieres[current];
+    if(!m.chapitres.length) return ['#addChapInput','Écris un chapitre de ton cours, par exemple « Les contrats ».'];
+    return ['#detail .chap input[type=range]','Glisse pour dire où tu en es dans ce chapitre, puis lâche.'];
+  }
+  if(obGuide===1){
+    if(page!=='session' || modalOpen) return null;
+    if(!agOpen) return ['.agnew','Ton agenda : planifie ce que tu dois faire, jour par jour.'];
+    if(!agMat) return ['.agpanel .matchips','Choisis la matière de la tâche.'];
+    return agAll().length ? ['#agSave','Ajoute la tâche.'] : ['#agInput','Écris ce que tu dois faire.'];
+  }
+  if(obGuide===2){
+    if(planOpen) return vis('#planInput') && !(sessPlan||[]).length && !planDraft ? ['#planInput','Écris ce que tu vas faire pendant cette session.'] : ['#planGo','C\'est parti !'];
+    if(focusOpen && data.active){
+      const el=Date.now()-Date.parse(data.active.began||data.active.start);
+      return el<MIN_SESSION_MS ? ['.obdemo','Test : avance le temps de 10 minutes.'] : ['#focus .bigstop','10 minutes ! Termine ta session.'];
+    }
+    if(page!=='session' || modalOpen) return null;
+    if(!armed) return ['.sessioncard .matchips','Choisis la matière.'];
+    if(!goalReady()) return ['.sessioncard .optchips','Pour une 1re fois, 25 minutes, c\'est parfait.'];
+    return ['.sessioncard .bigwork','Lance ta session.'];
+  }
+  return null;
+}
+function obPlace(){ if(!obCoachEl) return; const {b,t}=obCoachEl; if(!t.isConnected){ obClearCoach(); return; }
+  const r=t.getBoundingClientRect(), bw=b.offsetWidth, bh=b.offsetHeight, W=innerWidth, H=innerHeight;
+  const left=Math.min(Math.max(r.left+r.width/2-bw/2,16),W-bw-16);
+  const below=r.bottom+bh+20<H-10 || r.top-bh-14<10;
+  b.style.left=left+'px'; b.style.top=(below? r.bottom+12 : r.top-bh-12)+'px';
+  b.classList.toggle('below',below); b.classList.toggle('above',!below);
+  b.style.setProperty('--ax',Math.min(Math.max(r.left+r.width/2-left-7,14),bw-28)+'px'); }
+function obClearCoach(){ if(obCoachEl){ obCoachEl.b.remove(); obCoachEl.t.classList.remove('obpulse'); obCoachEl=null; } obCoachKey=''; clearTimeout(obTipTimer); }
+function obCoach(sel,text,tip){
+  const t=document.querySelector(sel); if(!t){ obClearCoach(); return; }
+  const key=sel+'|'+text;
+  if(obCoachKey===key && obCoachEl && obCoachEl.t===t){ obPlace(); return; }
+  obClearCoach(); obCoachKey=key;
+  if(!tip) t.classList.add('obpulse');
+  const b=document.createElement('div'); b.className='obcoach'+(tip?' tip':''); b.innerHTML=text+(tip?'<small>Touche pour fermer</small>':'');
+  document.body.appendChild(b); obCoachEl={b,t};
+  const r=t.getBoundingClientRect(); if(r.top<70 || r.bottom>innerHeight-110) t.scrollIntoView({block:'center',behavior:'smooth'});
+  obPlace(); setTimeout(obPlace,450);
+  if(tip){ b.onclick=obClearCoach; obTipTimer=setTimeout(obClearCoach,8000); }
+}
+
+// ---------- 4) Bulles « première visite » ----------
+var OB_TIPS={
+  home:['#home .ptitle h1','Toutes tes matières. Ouvre-en une pour noter chaque chapitre et voir ta courbe.'],
+  temps:['.sessioncard .sesshead','Lance une session ici. Ton agenda est juste en dessous.'],
+  stats:['#stats .ptitle h1','Ton temps de travail, jour par jour et par matière. Touche un jour de la semaine pour voir le détail.'],
+  reglages:['#reglages .ptitle h1','Ton thème, tes sauvegardes, et « Revoir la présentation » si tu veux la refaire.']};
+function obFirstVisit(){
+  if(!ob.welcomed || obGuide!==null || data.active) return false;
+  if(!document.getElementById('modal').classList.contains('hidden')) return false;
+  const id=page==='matieres'?(current===null?'home':null):page==='session'?'temps':page==='stats'?'stats':page==='reglages'?'reglages':null;
+  if(!id || ob.seen[id] || !OB_TIPS[id]) return false;
+  if(id==='temps' && !obQuestOver()) return false;   // la quête explique déjà cette page
+  if(!document.querySelector(OB_TIPS[id][0])) return false;
+  ob.seen[id]=true; obSave(); obCoach(OB_TIPS[id][0], OB_TIPS[id][1], true); return true;
+}
+
+// ---------- Suivi : ce qui vient d'être fait, bulle à jour ----------
+function obToast(txt){ const t=document.createElement('div'); t.className='obtoast'; t.textContent=txt; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+function obUpdate(){
+  if(!ob.on){ if(obCoachEl) obClearCoach(); return; }
+  if(document.getElementById('obov') || document.querySelector('.obcele')){ obClearCoach(); return; }
+  const d=obDone();
+  if(d[0] && !obPctCommitted && obLast && !obLast[0]) d[0]=false;   // le curseur est encore tenu : on attend qu'il soit lâché
+  if(obLast){ d.forEach((v,i)=>{ if(v && !obLast[i] && ob.welcomed && !ob.quest && !ob.celebrated) obStepDone(i); }); }
+  obLast=d;
+  const g=obTarget();
+  if(g) obCoach(g[0],g[1]);
+  else if(obCoachEl && !obCoachEl.b.classList.contains('tip')) obClearCoach();
+  if(!g && !obCoachEl) obFirstVisit();
+  if(obCoachEl) obPlace();
+}
+function obStepDone(i){
+  obToast(OB_STEPS[i][0]+' ✓');
+  if(i===2){ obGuide=null; return; }                 // le bilan s'ouvre tout de suite : il est guidé
+  if(i===3){ obGuide=null; setTimeout(obMaybeCelebrate,700); return; }
+  obGuide=null;
+  setTimeout(()=>{ if(data.active) return; obPop=i; page='accueil'; current=null; render(); window.scrollTo({top:0}); },1100);
+}
+function obMaybeCelebrate(){
+  if(ob.celebrated) return;
+  if(!document.getElementById('modal').classList.contains('hidden') || document.querySelector('.argauge')) return setTimeout(obMaybeCelebrate,500);
+  obCelebrate();
+}
+
+// ---------- 3) Récompense ----------
+function obCelebrate(){
+  obClearCoach(); page='accueil'; current=null; render(); window.scrollTo({top:0});
+  const c=document.createElement('div'); c.className='obcele'; c.setAttribute('role','dialog'); c.setAttribute('aria-modal','true');
+  const step=fmtDur(arenaAt(0,1)*3600000);
+  c.innerHTML=`<canvas></canvas><h2>Premiers pas terminés !</h2>
+    <p>Tu sais utiliser l'appli. En récompense, une nouvelle partie se débloque.</p>
+    <div class="obflip" id="obFlip"><div class="in"><div class="obface f">?</div>
+      <div class="obface b"><div class="em">1</div><b>Arène 1</b>
+        <small>Elle commence grise. Chaque heure de travail lui ajoute un morceau de style, jusqu'au look complet.</small>
+        <div class="seg">${'<i></i>'.repeat(arN(0))}</div><small><b>Le 1er élément dès ${step} de travail</b></small></div></div></div>
+    <button class="obbtn" id="obCeleBtn" onclick="obCeleNext()">Retourner la carte</button>
+    <button class="oblink" id="obCeleLater" onclick="obCeleEnd(false)" hidden>Garder mon thème</button>`;
+  document.body.appendChild(c); obConfetti(c.querySelector('canvas'));
+  try{ arAudio(); arSfx.reveal(); }catch(e){}
+}
+function obCeleNext(){ const f=document.getElementById('obFlip');
+  if(!f.classList.contains('open')){ f.classList.add('open'); document.getElementById('obCeleBtn').textContent='Mettre le style de l\'arène'; document.getElementById('obCeleLater').hidden=false; }
+  else obCeleEnd(true); }
+function obCeleEnd(look){
+  ob.celebrated=true; obSave(); document.querySelector('.obcele')?.remove();
+  if(look) applyTheme('arene');
+  page='accueil'; current=null; render(); window.scrollTo({top:0});
+}
+function obConfetti(cv){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx=cv.getContext('2d'), dpr=devicePixelRatio||1, W=cv.width=cv.offsetWidth*dpr, H=cv.height=cv.offsetHeight*dpr;
+  const cols=['#FFD43B','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C'];
+  const P=Array.from({length:160},()=>({x:W/2,y:H*.32,vx:(Math.random()-.5)*W*.028,vy:-Math.random()*H*.024-H*.006,r:(4+Math.random()*5)*dpr,c:cols[Math.random()*6|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let f=0; (function tick(){ if(!cv.isConnected||f++>240) return; ctx.clearRect(0,0,W,H);
+    P.forEach(p=>{ p.vy+=H*.0006; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); ctx.restore(); });
+    requestAnimationFrame(tick); })();
+}
+
+// ---------- Session : bouton de maquette pour avancer le temps ----------
+var _obFocusCard=focusCard;
+focusCard=function(){ const h=_obFocusCard();
+  return (ob.on && data.active && ownSession && (data.active.mode||'libre')!=='pomo') ? h+`<button class="obdemo" onclick="obSkipTime()">Présentation : +10 min</button>` : h; };
+function obSkipTime(){ const a=data.active; if(!a) return; const sh=10*60000;
+  a.start=new Date(Date.parse(a.start)-sh).toISOString(); if(a.began) a.began=new Date(Date.parse(a.began)-sh).toISOString();
+  save(); updateTimer&&updateTimer(); refreshFocus&&refreshFocus(); setTimeout(obUpdate,60); }
+
+// ---------- Réglages : revoir la présentation ----------
+var _obRenderReglages=renderReglages;
+renderReglages=function(){ _obRenderReglages();
+  const p=document.querySelector('#reglages .panel'); if(!p) return;
+  p.insertAdjacentHTML('beforeend',`<div class="secblock obreg"><p class="plabel">Présentation</p>
+    <button class="dbtn" onclick="obReplay()">${ic('play')}<span>Revoir la présentation</span></button>
+</div>`); };
+
+// ---------- Branchements ----------
+var obTimer=null;
+new MutationObserver(muts=>{ if(muts.every(m=>[...m.addedNodes,...m.removedNodes].every(n=>n.classList&&(n.classList.contains('obcoach')||n.classList.contains('obtoast'))))) return;
+  clearTimeout(obTimer); obTimer=setTimeout(obUpdate,90); }).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('scroll',()=>obPlace(),{passive:true});
+window.addEventListener('resize',()=>obPlace());
+document.addEventListener('input',e=>{ if(e.target.matches('#agInput,#planInput,#detail input[type=range]')){ clearTimeout(obTimer); obTimer=setTimeout(obUpdate,90); } },true);
+var obPctCommitted=false;
+var _obCommitPct=commitPct; commitPct=function(ci,v){ _obCommitPct(ci,v); if(+v>0) obPctCommitted=true; setTimeout(obUpdate,60); };
+// Quitter un écran guidé (autre onglet que celui de l'étape) : on arrête de guider, la quête attend sur l'Accueil.
+var _obGoPage=goPage; goPage=function(p){ if(obGuide!==null && p==='accueil') obGuide=null; _obGoPage(p); };
+
 
 const _mqRender=render;
 render=function(){ _mqRender.apply(this,arguments); mqPaint(); };
