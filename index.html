@@ -391,6 +391,9 @@
            align-items:center;justify-content:flex-start;animation:fade .25s ease;
            padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
   .focuswrap{width:100%;max-width:360px;margin:auto 0;text-align:center}
+  .pauseask{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .pauseask .optchips{justify-content:center}
+  .pauseask .mdbtn{min-height:44px}
   .focuswrap .bigstop{margin-top:8px}
   /* Session en cours */
   .runcard{text-align:center}
@@ -1774,6 +1777,9 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
   .rmrow>i{width:10px;height:10px;border-radius:50%;background:var(--mc)}
   .rmnm{min-width:0}.rmnm b{display:block;font-size:14px;overflow-wrap:anywhere}.rmnm small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
   .rmst{font-size:13px;font-weight:600;white-space:nowrap;color:var(--muted)}
+  .rmadd{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--primary);background:transparent;color:var(--primary);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;position:relative}
+  .rmadd::after{content:'';position:absolute;inset:-4px}
+  .rmadd:active{transform:scale(.97)}
   .rmreact{display:flex;gap:6px;margin-top:8px}
   .rmbtn{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;
     transition:transform 160ms var(--ease-out),background-color 160ms ease;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -1956,7 +1962,7 @@ body.isdark:not([data-arena]) .hello .hdate{color:var(--hl)}
 <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(event)">
 
 <script>
-const VERSION = '20261130-210420';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
+const VERSION = '20261201-200704';   // tampon de publication (remplacé par deploy.sh) — sert à la mise à jour auto
 const STORE_KEY = "suivi-revisions-bac";
 const THEME_KEY = "suivi-revisions-bac-theme";
 const AUTH_KEY = "suivi-revisions-bac-auth";   // session Supabase (access/refresh token) — jamais dans l'export JSON
@@ -1969,6 +1975,7 @@ const SYNC_DEBOUNCE_MS = 3000;
 
 // ---- Icônes (SVG inline, cohérentes : trait 1.5, currentColor) ----
 const ICONS = {
+  'pause':'<path d="M9 5v14"/><path d="M15 5v14"/>',
   'chevron':'<path d="M9 6l6 6-6 6"/>',
   'chevleft':'<path d="M15 6l-6 6 6 6"/>',
   'back':'<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
@@ -4807,7 +4814,10 @@ function advanceSession(){
         a.phase='ready'; a.start=new Date(st+POMO_BREAK_MS).toISOString(); changed=true;
       } else break;   // 'ready' / 'done' : on attend un clic
     }
-  } else if(a.goal && !a.reached && now-Date.parse(a.start)>=a.goal){ a.reached=true; changed=true; }
+  } else {
+    if(a.paused && !a.pauseOver && now>=Date.parse(a.pauseEnd)){ a.pauseOver=true; changed=true; }   // fin de la pause → cloche + « Pause finie »
+    if(a.goal && !a.reached && libreWork(a,now)>=a.goal){ a.reached=true; changed=true; }
+  }
   if(changed) save();
   return changed;
 }
@@ -4826,6 +4836,30 @@ function continueSession(){
   if(a.mode==='pomo'){ a.phase='ready'; a.start=new Date().toISOString(); }
   save(); refreshFocus();
 }
+// ---- Chrono simple : pause (01/12, Eric : « faire une pause, on choisit le temps, max 15 min ») ----
+// Pendant la pause le chrono s'arrête. Le morceau de travail d'avant est noté tout de suite (comme un bloc Pomodoro) :
+// a.workDone = temps des morceaux finis, a.segs = leurs débuts (pour les retirer si la session finit sous 10 min au total),
+// a.paused = début de la pause, a.pauseEnd = fin prévue ; à la fin : cloche + « Pause finie », on reprend d'un clic.
+const PAUSE_OPTS=[5,10,15];
+let pauseAsk=false;   // l'écran de session demande la durée de la pause
+function libreWork(a, now){ return (a.workDone||0) + (a.paused ? 0 : Math.max(0,(now||Date.now())-Date.parse(a.start))); }
+function askPause(on){ pauseAsk=!!on; refreshFocus(); }
+function startPause(min){
+  const a=data.active; pauseAsk=false; if(!a || a.mode==='pomo' || a.paused || !ownSession) return refreshFocus();
+  min=Math.max(1,Math.min(15,+min||5));
+  const now=Date.now(), end=new Date(now).toISOString(), ms=now-Date.parse(a.start);
+  if(ms>0){ data.sessions.push({mat:a.mat, start:a.start, end, ...(a.sim?{sim:true}:{})}); a.workDone=(a.workDone||0)+ms; (a.segs=a.segs||[]).push(a.start); }
+  a.paused=end; a.pauseEnd=new Date(now+min*60000).toISOString(); delete a.pauseOver;
+  save(); flushSync(); refreshFocus();
+}
+function resumeLibre(){
+  const a=data.active; if(!a || !a.paused || !ownSession) return;
+  a.start=new Date().toISOString(); delete a.paused; delete a.pauseEnd; delete a.pauseOver;
+  primeSessBell(); save(); flushSync(); refreshFocus();
+}
+// Session finie sous 10 min au total : les morceaux déjà notés avant une pause ne comptent pas non plus.
+function dropLibreSegs(a){ if(!a || !a.segs || !a.segs.length) return;
+  data.sessions=(data.sessions||[]).filter(x=>!(x.mat===a.mat && a.segs.includes(x.start))); }
 const MIN_SESSION_MS = 10*60000;   // < 10 min = pas assez significatif pour être noté, on ignore
 // Une session > MAX_SESSION_H (page laissée ouverte par oubli) n'est jamais enregistrée sans confirmation
 // explicite — au lieu de faire confiance à « Terminer » comme avant (qui laissait passer des durées absurdes,
@@ -4844,10 +4878,14 @@ function stopSession(){
     }
     finishActive(end, rec); return;   // pause / prêt / terminé : les blocs sont déjà notés
   }
+  pauseAsk=false;
+  const prev=s.workDone||0;
+  if(s.paused){ const ok=prev>=MIN_SESSION_MS; if(!ok) dropLibreSegs(s); finishActive(s.paused, ok); return; }   // terminé pendant la pause : fin = début de la pause
   const end=new Date().toISOString(), ms=Date.parse(end)-Date.parse(s.start);
   if(ms>MAX_SESSION_MS){ pendingLongSession={s,end}; openLongSessionModal(ms); return; }
-  if(ms>=MIN_SESSION_MS) data.sessions.push({mat:s.mat, start:s.start, end, ...(s.sim?{sim:true}:{})});
-  finishActive(end, ms>=MIN_SESSION_MS);   // masque le mode focus + bilan
+  const ok=prev+ms>=MIN_SESSION_MS;   // avec des pauses : c'est le total travaillé qui compte
+  if(ok) data.sessions.push({mat:s.mat, start:s.start, end, ...(s.sim?{sim:true}:{})}); else dropLibreSegs(s);
+  finishActive(end, ok);   // masque le mode focus + bilan
 }
 function openLongSessionModal(ms){
   const mat=matById(pendingLongSession.s.mat);
@@ -4896,7 +4934,7 @@ function resolveLongSession(action, ms){
   if(action!=='discard'){
     const dur = action==='set' ? ms : (Date.parse(end)-Date.parse(s.start));
     realEnd = action==='set' ? new Date(Date.parse(s.start)+dur).toISOString() : end;
-    if(dur>=MIN_SESSION_MS){ data.sessions.push({mat:s.mat, start:s.start, end:realEnd, ...(s.sim?{sim:true}:{})}); rec=true; }
+    if((s.workDone||0)+dur>=MIN_SESSION_MS){ data.sessions.push({mat:s.mat, start:s.start, end:realEnd, ...(s.sim?{sim:true}:{})}); rec=true; }
   }
   pendingLongSession=null; finishActive(realEnd, action==='discard'?'discard':rec);
 }
@@ -5154,8 +5192,9 @@ function paintTimer(){
     } else if(a.phase==='break'){ shown=clock(breakEndMs(a)-now); done=a.workDone; if(ph) ph.textContent='Pause'; }
     else done=a.workDone;
   } else {
-    shown=clock(now-st); done=now-st;
-    const w=document.getElementById('rwarn'); if(w) w.style.display = (now-st)>MAX_SESSION_MS ? '' : 'none';
+    if(a.paused){ shown=a.pauseOver?null:clock(Date.parse(a.pauseEnd)-now); done=a.workDone||0; }
+    else { shown=clock(libreWork(a,now)); done=libreWork(a,now); }
+    const w=document.getElementById('rwarn'); if(w) w.style.display = !a.paused && (now-st)>MAX_SESSION_MS ? '' : 'none';
   }
   const el=document.getElementById('rtimer'); if(el && shown!=null) el.textContent=shown;
   if(a.goal){
@@ -5321,6 +5360,7 @@ function recoverStaleSession(){
     if(a.phase!=='work' && Date.now()-Date.parse(a.start) > MAX_SESSION_MS){ data.active=null; save(); }
     return;
   }
+  if(a && a.paused){ if(Date.now()-Date.parse(a.paused) > MAX_SESSION_MS){ data.active=null; save(); } return; }   // pause oubliée : le travail d'avant est déjà noté
   if(data.active && Date.now()-Date.parse(data.active.start) > MAX_SESSION_MS){
     data.active=null; staleRecovered=true; save();
   }
@@ -5407,10 +5447,19 @@ function focusCard(){
     return wrap(`<p class="rphase${a.phase==='break'?' brk':''}" id="rphase"></p>
       <div class="rtimer" id="rtimer">00:00</div>${prog}${roomHTML()}${plan}${stop}`);
   }
+  if(a.paused) return wrap(`<p class="rphase brk">${a.pauseOver?'Pause finie':'Pause'}</p>
+    ${a.pauseOver?`<span class="brdone">${ic('bell',36)}</span>`:`<div class="rtimer" id="rtimer">00:00</div>`}
+    <p class="rsum">${fmtDur(Math.floor((a.workDone||0)/60000)*60000)} de travail${a.pauseOver?'':' · le chrono est arrêté'}</p>${prog}${roomHTML()}${plan}
+    <button class="bigbtn bigwork" onclick="resumeLibre()">${ic('play',20)}<span>${a.pauseOver?"C'est reparti":'Reprendre'}</span></button>
+    <button class="bigbtn bigsec" onclick="stopSession()">${ic('stop',18)}<span>Terminer</span></button>`);
   const reached = a.reached ? `<p class="rreached">${ic('bell',18)}<span>Objectif atteint</span></p>` : '';
+  const pause = pauseAsk ? `<div class="pauseask"><p class="rsum">Combien de temps de pause ?</p>
+      <div class="optchips">${PAUSE_OPTS.map(p=>`<button class="optchip" onclick="startPause(${p})">${p} min</button>`).join('')}</div>
+      <button class="mdbtn" onclick="askPause(false)">Annuler</button></div>`
+    : `<button class="bigbtn bigsec" onclick="askPause(true)">${ic('pause',18)}<span>Pause</span></button>`;
   return wrap(`<div class="rtimer" id="rtimer">00:00</div>${reached}${prog}${roomHTML()}
     <div class="rwarn" id="rwarn" style="display:none">${ic('clock',14)}<span>En session depuis plus de ${MAX_SESSION_H} h — pense à terminer.</span></div>
-    ${plan}${stop}${a.reached?more:''}`);
+    ${plan}${stop}${a.reached?more:''}${pause}`);
 }
 // Affiche/masque le mode focus selon qu'une session est active. Idempotent (ne reconstruit qu'aux transitions).
 let focusShown=false;
@@ -5967,7 +6016,7 @@ function myStats(){ const i=arenaIdx(); return {arena:i, el:arenaVisStep(), N:ar
 // Les amis ajoutent eux-mêmes le temps qui passe → leur « aujourd'hui » monte en direct, même si mon appli dort (29/11 : ils voyaient « 0 min »).
 function amisRun(){ const a=data.active; if(!a || !a.start) return null;
   if(a.mode==='pomo') return a.phase==='work' ? {from:a.start, to:new Date(blockEndMs(a)).toISOString()} : null;
-  return {from:a.start, to:null}; }
+  return a.paused ? null : {from:a.start, to:null}; }
 // Temps de ce morceau en cours qui tombe dans [since, maintenant] (plafonné à la fin du bloc, ou 4 h).
 function runMs(run, since, now){ if(!run || typeof run!=='object') return 0; const f=Date.parse(run.from||'')||0; if(!f) return 0;
   const t=Math.min(now, Date.parse(run.to||'')||f+MAX_SESSION_MS, f+MAX_SESSION_MS); return Math.max(0, t-Math.max(f, since)); }
@@ -6171,7 +6220,7 @@ setInterval(()=>{ if(amisStale && page==='accueil' && !uiBusy() && !document.hid
 var ROOM_POLL_MS=5000, ROOM_DUO_BONUS=0.1, ROOM_KINDS=[['fire','🔥'],['muscle','💪'],['clap','👏'],['go','Allez !']];
 var roomLibreAt=0;
 var roomOff=false, roomBusy=false, roomState=null, roomPrev=null, roomLastReact=-1, roomDuoFlag=false, roomPendingTimer=null, roomJoinMat=null, roomJoinFriend=null;
-function roomReset(){ roomLibreAt=0; roomState=null; roomPrev=null; roomLastReact=-1; roomDuoFlag=false; roomPendingTimer=null; }
+function roomReset(){ roomFriendSent={}; roomLibreAt=0; roomState=null; roomPrev=null; roomLastReact=-1; roomDuoFlag=false; roomPendingTimer=null; }
 async function roomRpc(fn, args, keepalive){
   if(!(await freshToken())) throw new Error('offline');
   const r=await fetch(SUPA_REST+'/rest/v1/rpc/'+fn, {method:'POST', headers:amisJSONHeaders(), body:JSON.stringify(args||{}), keepalive:!!keepalive});
@@ -6248,7 +6297,7 @@ async function roomTick(){
   roomBusy=true; const id=a.room, t=roomPendingTimer;
   try{
     const pomo=a.mode==='pomo', now=Date.now();
-    const done=pomo ? a.workDone+(a.phase==='work'?Math.max(0,Math.min(now,blockEndMs(a))-Date.parse(a.start)):0) : Math.max(0,now-Date.parse(a.start));
+    const done=pomo ? a.workDone+(a.phase==='work'?Math.max(0,Math.min(now,blockEndMs(a))-Date.parse(a.start)):0) : libreWork(a,now);
     const res=await roomRpc('room_sync',{room:id, away:false, work_ms:Math.round(done), timer:t});
     if(roomPendingTimer===t) roomPendingTimer=null;
     const b=data.active; if(!b || b.room!==id) return;
@@ -6257,7 +6306,7 @@ async function roomTick(){
     if(rt && b.rt && (rt.n>b.rt.n || (rt.n===b.rt.n && rt.start!==b.rt.start))){ b.rt=rt; rtNew=true; }
     roomApply(res);
     if(b.mode==='pomo'){ if(b.phase==='work' && roomPresent().length) roomDuoFlag=true; }
-    else { const tk=Date.now(); if(roomPresent().length && roomLibreAt) b.duo=(b.duo||0)+Math.min(15000, tk-roomLibreAt); roomLibreAt=tk; }   // chrono simple : temps passé ensemble, compté à chaque nouvelle
+    else { const tk=Date.now(); if(roomPresent().length && roomLibreAt && !b.paused) b.duo=(b.duo||0)+Math.min(15000, tk-roomLibreAt); roomLibreAt=tk; }   // chrono simple : temps passé ensemble, compté à chaque nouvelle
     if(advanceSession()){ sessBell(); refreshFocus(); } else { if(rtNew) save(); paintRoom(); }
   }catch(e){}
   finally{ roomBusy=false; }
@@ -6298,8 +6347,8 @@ function roomHTML(){
   if(!O.length) return `<div class="roomw" id="roomW"><p class="roomsolo">${ic('users',16)}<span>${a.roomKind==='invite'?'Tes amis sont partis, tu continues seul.':'Tes amis peuvent te rejoindre'}</span></p></div>`;
   const work=a.mode!=='pomo' || a.phase==='work';
   const rows=O.map(m=>{ const mins=fmtDur(Math.floor(roomWorkNow(m,a)/60000)*60000).replace(/ /g,' ');
-    const st = !work ? '<span class="rmst">en pause</span>' : '';
-    return `<div class="rmrow" style="--mc:${_room_col(m.color)}"><i></i><span class="rmnm"><b>${escapeH(m.pseudo||'Un ami')}</b><small>${m.mat?escapeH(m.mat)+' · ':''}${mins} de travail</small></span>${st}</div>`; }).join('');
+    const st = roomFriendBtn(m) || (!work ? '<span class="rmst">en pause</span>' : '');
+    return `<div class="rmrow" style="--mc:${_room_col(m.color)}"><i></i><span class="rmnm"><b>${escapeH(m.pseudo||'Quelqu\'un')}</b><small>${m.mat?escapeH(m.mat)+' · ':''}${mins} de travail</small></span>${st}</div>`; }).join('');
   return `<div class="roomw" id="roomW"><p class="roomlbl">Avec toi</p><div class="rmlist">${rows}</div>
     <div class="rmreact">${ROOM_KINDS.map(([k,l])=>`<button class="rmbtn" onclick="roomReact('${k}')" aria-label="Envoyer ${l}">${l}</button>`).join('')}</div></div>`;
 }
@@ -6308,6 +6357,23 @@ function roomHTML(){
 function roomWorkNow(m, a){ const w=Math.max(0,+m.work||0), seen=Date.parse(m.seen||'')||0, now=Date.now(); if(!seen || !a) return w;
   if(a.mode==='pomo'){ const B=a.rt||a.rbk; if(!B) return w; return w+Math.max(0, Math.min(now, roomBlockEnd(B))-Math.max(seen, Date.parse(B.start))); }
   return w+Math.max(0, Math.min(now-seen, MAX_SESSION_MS)); }
+// 01/12 (Eric : « M doit pouvoir rejoindre même s'il n'est pas ami avec C, et ils peuvent s'ajouter entre eux ») :
+// dans « Avec toi », quelqu'un qui n'est pas (encore) ton ami a un bouton « + Ami » (demande sans code, via la salle).
+var roomFriendSent={};
+function roomFriendBtn(m){ if(!amis || !m || !m.id) return '';
+  const f=(amis.list||[]).find(x=>x.user_id===m.id);
+  if(f && f.direction==='friend') return '';
+  if(roomFriendSent[m.id] || (f && f.direction==='out')) return '<span class="rmst">demande envoyée</span>';
+  return `<button class="rmadd" onclick="roomAddFriend('${escapeH(m.id)}')" aria-label="Ajouter ${escapeH(m.pseudo||'')} en ami">${f&&f.direction==='in'?'Accepter':'+ Ami'}</button>`; }
+async function roomAddFriend(id){ const a=data.active; if(!a || !a.room) return;
+  roomFriendSent[id]=true; paintRoom(); const wasOff=roomOff;
+  try{ const r=await roomRpc('room_add_friend',{room:a.room, other:id}).catch(e=>{ roomOff=wasOff; throw e; });   // SQL du 01/12 pas encore collé : ne coupe pas les salles
+    const nm=((roomState&&roomState.members||[]).find(m=>m.id===id)||{}).pseudo||'';
+    roomBubble(r==='accepted' ? `Vous êtes amis${nm?' avec '+nm:''} !` : r==='sent'||r==='exists' ? `Demande d'ami envoyée${nm?' à '+nm:''}` : 'Ça n\'a pas marché', 'me');
+    if(r!=='sent' && r!=='exists' && r!=='accepted') delete roomFriendSent[id];
+    refreshAmis(); }
+  catch(e){ delete roomFriendSent[id]; roomBubble(e&&e.message==='offline'?'Pas de connexion internet':e&&e.message==='missing'?'Pas encore disponible':'Ça n\'a pas marché, réessaie', 'me'); }
+  paintRoom(); }
 function _room_col(c){ return /^#[0-9A-Fa-f]{6}$/.test(c||'') ? c : 'var(--muted)'; }
 function paintRoom(){ const el=document.getElementById('roomW'); if(el) el.outerHTML=roomHTML(); }
 
@@ -6594,7 +6660,7 @@ function mqReplayPortal(){
 function simSession(m){
   const a=data.active; if(!a || !ownSession) return;
   const back=x=>new Date(Date.parse(x)-m*60000).toISOString();
-  a.began=back(a.began||a.start); if(!(a.mode==='pomo' && (a.phase==='ready'||a.phase==='done'))) a.start=back(a.start);
+  a.began=back(a.began||a.start); if(a.paused){ a.pauseEnd=back(a.pauseEnd); } else if(!(a.mode==='pomo' && (a.phase==='ready'||a.phase==='done'))) a.start=back(a.start);
   save(); if(advanceSession()){ sessBell(); refreshFocus(); } else paintTimer();
 }
 
@@ -6606,7 +6672,7 @@ function mqAmisOn(){ try{ return localStorage.getItem(MQ_AMIS_KEY)==='1'; }catch
 function mqAmisToggle(){ try{ localStorage.setItem(MQ_AMIS_KEY, mqAmisOn()?'0':'1'); localStorage.removeItem(AMIS_KEY); localStorage.removeItem('suivi-revisions-bac-outils-amis-salles'); }catch(e){} location.reload(); }
 if(mqAmisOn()){
   const T=()=>Date.now(), iso=t=>new Date(t).toISOString(), wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const BOT={lea:{pseudo:'Léa', mat:'Droit des obligations', color:'#E11D48'}, tom:{pseudo:'Tom', mat:'Histoire du droit', color:'#16A34A'}, sarah:{pseudo:'Sarah', mat:'Droit pénal', color:'#7C3AED'}};
+  const BOT={noah:{pseudo:'Noah', mat:'Droit constitutionnel', color:'#F97316'}, lea:{pseudo:'Léa', mat:'Droit des obligations', color:'#E11D48'}, tom:{pseudo:'Tom', mat:'Histoire du droit', color:'#16A34A'}, sarah:{pseudo:'Sarah', mat:'Droit pénal', color:'#7C3AED'}};
   const LEA_ROOM='11111111-1111-4111-8111-111111111111', SARAH_ROOM='55555555-5555-4555-8555-555555555555';
   const rooms={}, events=[]; let rx=0, nRoom=1;
   // Fausses salles gardées sur l'appareil : un rafraîchissement retrouve la salle, comme avec la vraie base.
@@ -6653,6 +6719,7 @@ if(mqAmisOn()){
   const scene=(rid,mine)=>{
     if(mine){ later(6000,()=>bot(rid,'lea')); later(14000,()=>react(rid,'lea','muscle')); }
     later(mine?24000:10000,()=>bot(rid,'tom'));
+    later(mine?34000:16000,()=>bot(rid,'noah'));   // ami de Léa, pas le tien : bouton « + Ami » dans « Avec toi »
     later(mine?30000:18000,()=>react(rid,'lea','fire'));
     later(mine?70000:57000,()=>react(rid,'tom','go'));
   };
@@ -6682,6 +6749,10 @@ if(mqAmisOn()){
     if(fn==='room_start'){ const R=rooms[a.room]; if(!R) return null; if(R.status==='lobby'){ R.status='live'; R.timer={start:iso(T()), block:R.cfg.block||25, n:1}; scene(a.room,false); } return R.timer; }
     if(fn==='my_invites') return Object.entries(rooms).filter(([id,R])=>R.kind==='invite' && R.host!=='moi' && (R.invites||[]).some(x=>x.id==='moi'&&x.status==='pending'))
       .map(([id,R])=>({room:id, host_pseudo:BOT[R.host].pseudo, cfg:R.cfg, status:R.status, others:R.invites.filter(x=>x.id!=='moi'&&x.status!=='declined').map(x=>x.pseudo), created_at:iso(T())}));
+    if(fn==='room_add_friend'){ const B=BOT[a.other]; if(!B) return 'unknown'; if(list.some(f=>f.user_id===a.other)) return 'exists';
+      list.push({user_id:a.other, pseudo:B.pseudo, status:'pending', direction:'out', stats:null});
+      setTimeout(()=>{ const f=list.find(x=>x.user_id===a.other); if(f){ f.status='accepted'; f.direction='friend'; f.stats={arena:0,el:1,N:6,streak:1,today:0,week:0,active:null,at:iso(T())}; } refreshAmis(); }, 4000);   // Noah accepte au bout de 4 s
+      return 'sent'; }
     if(fn==='room_decline'){ const R=rooms[a.room], x=R&&(R.invites||[]).find(y=>y.id==='moi'); if(x) x.status='declined'; return null; }
     if(fn==='room_react'){ react(a.room,'moi',a.kind); if(Math.random()<.7) later(2500,()=>react(a.room, rooms[a.room]&&rooms[a.room].members.tom&&Math.random()<.5?'tom':'lea', a.kind==='go'?'muscle':'clap')); return null; }
     if(fn==='room_leave'){ const R=rooms[a.room]; if(R){ delete R.members.moi; if(a.room!==LEA_ROOM && a.room!==SARAH_ROOM && (R.host==='moi'||R.kind!=='invite')) delete rooms[a.room]; } events.length=0; return null; }
